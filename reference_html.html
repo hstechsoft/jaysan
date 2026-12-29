@@ -20,47 +20,47 @@
 
 
   <style>
- #bom_org_chart {
-    width: 100%;
-    overflow: auto;
-    padding: 20px;
-}
+    #bom_org_chart {
+      width: 100%;
+      overflow: auto;
+      padding: 20px;
+    }
 
-.bom-chart-node {
-    border: 1px solid #198754 !important;
-    background: #ffffff !important;
-    border-radius: 8px;
-    padding: 0 !important;
-    min-width: 220px;
-}
+    .bom-chart-node {
+      border: 1px solid #198754 !important;
+      background: #ffffff !important;
+      border-radius: 8px;
+      padding: 0 !important;
+      min-width: 220px;
+    }
 
-.bom-selected-node {
-    background: #e8f5ec !important;
-}
+    .bom-selected-node {
+      background: #e8f5ec !important;
+    }
 
-.bom-node {
-    padding: 12px;
-    min-width: 220px;
-    font-family: Arial, sans-serif;
-}
+    .bom-node {
+      padding: 12px;
+      min-width: 220px;
+      font-family: Arial, sans-serif;
+    }
 
-.bom-process {
-    font-weight: 700;
-    color: #198754;
-    font-size: 14px;
-    margin-bottom: 10px;
-    border-bottom: 1px solid #dee2e6;
-    padding-bottom: 8px;
-}
+    .bom-process {
+      font-weight: 700;
+      color: #198754;
+      font-size: 14px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #dee2e6;
+      padding-bottom: 8px;
+    }
 
-.bom-details {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    text-align: left;
-    font-size: 12px;
-    color: #555;
-}
+    .bom-details {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      text-align: left;
+      font-size: 12px;
+      color: #555;
+    }
   </style>
 
 
@@ -90,49 +90,17 @@
 
     <div class=" page-wrapper mt-5 mt-md-0">
 
+      <form id="upload_img">
+        <div class="mb-3">
+          <label for="img_upload" class="form-label">Upload Image</label>
+          <input class="form-control" type="file" id="img_upload" name="img_upload" accept="image/*">
+        </div>
 
-      <div id="bom_org_chart" style="height: 80vh; overflow:auto;"></div>
+        <button type="submit" class="btn btn-primary">Upload</button>
+      </form>
 
-      <!-- <div class="table-responsive">
-        <table class="table caption-top table-bordered table-striped ">
-          <caption><button type="submit" class="btn btn-primary " id="excle_btn">Download As Excel</button></caption>
-          <thead>
+      <img id="preview_img" src="" alt="Preview" class="img-fluid" style="display:none; max-width:300px;">
 
-            <tr>
-              <th scope="col">#</th>
-              <th scope="col" class="d-flex justify-content-between">
-                <div>customer name</div>
-                <div class="input-group input-group-sm"">
-                  <span class="input-group-text bg-white border-0">
-                    <i class="fa fa-search text-muted"></i>
-                  </span>
-                  <input type="text" id="summary_search" class="form-control border-0 bg-white"
-                    placeholder="Search...">
-                </div>
-              </th>
-              <th scope="col">customer Phone/no</th>
-              <th scope="col">Total Product Amount</th>
-              <th scope="col">Total Spares Amount</th>
-              <th scope="col">Total Paid</th>
-              <th scope="col">Remaining Payment </th>
-              <th scope="col">Tally Remaining Amount</th>
-              <th scope="col">Tally Spares Amount</th>
-              <th scope="col">Summary</th>
-            </tr>
-          </thead>
-          <tbody id="all_bom_table">
-            <tr>
-
-              <td></td>
-
-            </tr>
-
-
-          </tbody>
-
-
-        </table>
-      </div> -->
     </div>
 
 
@@ -170,8 +138,8 @@
   <!-- jQuery UI -->
   <script src="https://code.jquery.com/ui/1.13.1/jquery-ui.min.js"></script>
 
-    <!-- SWAL FIRE -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <!-- SWAL FIRE -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <!-- jQuery UI CSS -->
 
   <script src="https://www.gstatic.com/charts/loader.js"></script>

@@ -184,65 +184,151 @@ function get_dcf_details(dcf_id) {
 }
 
 
-function get_dcf() {
+// function get_dcf() {
 
+
+//   $.ajax({
+//     url: "php/get_dcf.php",
+//     type: "get", //send it through get method
+//     data: {
+
+//       sts: "HOD",
+//     },
+//     success: function (response) {
+
+//       console.log(response);
+//       $('#dcf_list').empty();
+//       $('#dcf_list_mobile_view').empty();
+//       $('#dcf_report').empty();
+//       if (response.trim() != "error") {
+
+//         if (response.trim() != "0 result") {
+
+//           var obj = JSON.parse(response);
+//           var count = 0
+
+//           obj.sort(function(a, b){
+//             return parseInt(b.dcf_id) - parseInt(a.dcf_id);
+//           })
+
+//           obj.forEach(function (obj) {
+//             count = count + 1;
+//             $('#dcf_list').append("<tr><td>" + count + "</td><td>" + obj.dcf_id + "</td><td>" + obj.order_no + "</td><td>" + obj.dated + "</td><td>" + obj.emp_name + "</td><td>" + obj.consignee + "</td><td> <button class='btn btn-sm btn-primary' value='" + obj.dcf_id + "'>View</button></td></tr>")
+
+//             $("#dcf_list_mobile_view").append("<li class='list-group-item d-md-none'> <div class='d-block justify-content-between align-items-center'> <div>  <p><strong>DCF ID:</strong> " + obj.dcf_id + "<strong>Sale order/no:</strong> " + obj.order_no + "</p><br><strong>Employee:</strong> " + obj.emp_name + "<br><strong>Consignee:</strong> " + obj.consignee + "</div> <button class='btn btn-sm btn-primary mt-2 p-1 float-end' value='" + obj.dcf_id + "' style='font-size:10px'>View</button> </div> </li>");
+//           });
+
+//           get_dcf_details($('#dcf_list tr:first').find("button").val() || $("#dcf_list_mobile_view li:first").find("button").val())
+
+//         }
+//         else {
+//           // $("#@id@") .append("<td colspan='5' scope='col'>No Data</td>");
+
+//         }
+//       }
+
+
+
+
+
+//     },
+//     error: function (xhr) {
+//       //Do Something to handle error
+//     }
+//   });
+
+
+
+
+// }
+
+function get_dcf() {
 
   $.ajax({
     url: "php/get_dcf.php",
-    type: "get", //send it through get method
+    type: "GET",
     data: {
-
-      sts: "HOD",
+      sts: "HOD"
     },
+    dataType: "json",
+
+
     success: function (response) {
 
       console.log(response);
+
       $('#dcf_list').empty();
       $('#dcf_list_mobile_view').empty();
-      $('#dcf_report').empty();
-      if (response.trim() != "error") {
 
-        if (response.trim() != "0 result") {
+      if (Array.isArray(response) && response.length > 0) {
 
-          var obj = JSON.parse(response);
-          var count = 0
+        var count = 0;
 
-          obj.sort(function(a, b){
-            return parseInt(b.dcf_id) - parseInt(a.dcf_id);
-          })
+        response.sort(function (a, b) {
+          return parseInt(b.dcf_id) - parseInt(a.dcf_id);
+        });
 
-          obj.forEach(function (obj) {
-            count = count + 1;
-            $('#dcf_list').append("<tr><td>" + count + "</td><td>" + obj.dcf_id + "</td><td>" + obj.order_no + "</td><td>" + obj.dated + "</td><td>" + obj.emp_name + "</td><td>" + obj.consignee + "</td><td> <button class='btn btn-sm btn-primary' value='" + obj.dcf_id + "'>View</button></td></tr>")
+        response.forEach(function (item) {
 
-            $("#dcf_list_mobile_view").append("<li class='list-group-item d-md-none'> <div class='d-block justify-content-between align-items-center'> <div>  <p><strong>DCF ID:</strong> " + obj.dcf_id + "<strong>Sale order/no:</strong> " + obj.order_no + "</p><br><strong>Employee:</strong> " + obj.emp_name + "<br><strong>Consignee:</strong> " + obj.consignee + "</div> <button class='btn btn-sm btn-primary mt-2 p-1 float-end' value='" + obj.dcf_id + "' style='font-size:10px'>View</button> </div> </li>");
-          });
+          count++;
 
-          get_dcf_details($('#dcf_list tr:first').find("button").val() || $("#dcf_list_mobile_view li:first").find("button").val())
+          let quotationIds = item.quotation_ids || '-';
+          let quotationNos = item.quotation_no || '-';
 
-        }
-        else {
-          // $("#@id@") .append("<td colspan='5' scope='col'>No Data</td>");
+          $('#dcf_list').append(`
+                <tr>
+                    <td>${count}</td>
+                    <td>
+                        ${item.dcf_id}
+                    </td>
+                    <td>${item.order_no || '-'}<br>
+                         ${quotationNos != '-' ? `<strong>Quotation No:</strong> ${quotationNos}` : ''}</td>
+                    <td>${item.dated}</td>
+                    <td>${item.emp_name}</td>
+                    <td>${item.consignee}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" value="${item.dcf_id}">
+                            View
+                        </button>
+                    </td>
+                </tr>
+            `);
 
-        }
+          $('#dcf_list_mobile_view').append(`
+                <li class="list-group-item d-md-none">
+                    <strong>DCF ID:</strong> ${item.dcf_id}<br>
+                    <strong>Sales Order No:</strong> ${item.order_no || '-'}<br>
+                    ${quotationNos != '-' ? `<strong>Quotation No:</strong> ${quotationNos}<br>` : ''}
+                    <strong>Date:</strong> ${item.dated}<br>
+                    <strong>Employee:</strong> ${item.emp_name}<br>
+                    <strong>Consignee:</strong> ${item.consignee}<br>
+                    <button class="btn btn-sm btn-primary mt-2"
+                        value="${item.dcf_id}">
+                        View
+                    </button>
+                </li>
+            `);
+
+        });
+
+        get_dcf_details(
+          $('#dcf_list tr:first').find('button').val()
+        );
+
+      } else {
+
+        $('#dcf_list').append(
+          "<tr><td colspan='7' class='text-center'>No Data</td></tr>"
+        );
+
       }
-
-
-
-
-
     },
+
     error: function (xhr) {
-      //Do Something to handle error
+      console.error("AJAX Error:", xhr.responseText);
     }
   });
-
-
-
-
 }
-
-
 
 
 function print() {

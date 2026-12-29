@@ -184,6 +184,7 @@ if($paymentDetails != 0)
       $amount = $payment['amount'];
       $payment_date = $payment['payment_date'];
         $utr_no = $payment['utr_no'];
+        $bank_id = $payment['bank_id'];
         // $advance_deposite = $payment['advance_deposite'];
     // get admin role employee firebase_uid and send fcm notification to admin about new order
 
@@ -211,7 +212,7 @@ if($paymentDetails != 0)
     $body = "A payment of amount $amount has been made for order number $order_no. Please review and approve the payment.";
     $url = "https://jaysan.cloud/sales_payment_approval.html";
   
-      $sql_insert_payment = "INSERT INTO jaysan_payment ( amount, payment_date, oid, ref_no, sts,utr_no) VALUES ( '$amount','$payment_date','$oid', '$ref_no', 'not_approve','$utr_no');";
+      $sql_insert_payment = "INSERT INTO jaysan_payment ( amount, payment_date, oid, ref_no, sts,utr_no, bank_id) VALUES ( '$amount','$payment_date','$oid', '$ref_no', 'not_approve','$utr_no', '$bank_id');";
 
       if ($conn->query($sql_insert_payment) === TRUE) {
           $payment_id = $conn->insert_id;

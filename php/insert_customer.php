@@ -9,6 +9,7 @@
  $cus_phone =test_input($_GET['cus_phone']);
  $cus_aphone =test_input($_GET['cus_aphone']);
  $cus_state =test_input($_GET['cus_state']);
+ $cus_state_id =test_input($_GET['cus_state_id']);
  $cus_lang =test_input($_GET['cus_lang']);
  $cus_exp =test_input($_GET['cus_exp']);
  $cus_tmodel =test_input($_GET['cus_tmodel']);
@@ -42,8 +43,8 @@ return $data;
 
 
 
-$sql = "INSERT ignore INTO customer (cus_name,cus_address,cus_lead_source,cus_location,cus_phone,cus_aphone,cus_place,	cus_state,cus_lang,cus_exp,	cus_tmodel,	cus_imp,cus_sub,cus_usecase,cus_showroom,cus_oproduct,cus_category,cus_gst,cus_type)
-VALUES ($cus_name,$cus_address,$cus_lead_source,$cus_location,$cus_phone,$cus_aphone,$cus_place,	$cus_state,$cus_lang,$cus_exp,	$cus_tmodel,	$cus_imp,$cus_sub,$cus_usecase,$cus_showroom,$cus_oproduct,$cus_category,$cus_gst,$cus_type)";
+$sql = "INSERT ignore INTO customer (cus_name,cus_address,cus_lead_source,cus_location,cus_phone,cus_aphone,cus_place,	cus_state, cus_state_id,cus_lang,cus_exp,	cus_tmodel,	cus_imp,cus_sub,cus_usecase,cus_showroom,cus_oproduct,cus_category,cus_gst,cus_type)
+VALUES ($cus_name,$cus_address,$cus_lead_source,$cus_location,$cus_phone,$cus_aphone,$cus_place,	$cus_state, $cus_state_id,$cus_lang,$cus_exp,	$cus_tmodel,	$cus_imp,$cus_sub,$cus_usecase,$cus_showroom,$cus_oproduct,$cus_category,$cus_gst,$cus_type)";
   
   if ($conn->query($sql) === TRUE) {
    

@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quotation | Jaysan Agri Industrial</title>
+    <link rel="icon" type="image/png" href="src/images/jaysan_logo.png">
+
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
+    <!-- bootsttrap icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.3.0/font/bootstrap-icons.css">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <style>
+        /* =========================================================
+   A4 PAGE
+========================================================= */
+
+        @page {
+            size: A4;
+            margin: 12mm 10mm 14mm 10mm;
+        }
+
+
+        /* =========================================================
+   GLOBAL
+========================================================= */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11px;
+            color: #222;
+            background: #fff;
+            line-height: 1.35;
+        }
+
+
+        /* =========================================================
+   MAIN QUOTATION
+========================================================= */
+
+        .quotation {
+            width: 100%;
+            max-width: 210mm;
+            min-height: 270mm;
+            margin: 0 auto;
+
+            display: flex;
+            flex-direction: column;
+
+            background: #fff;
+        }
+
+
+        /* =========================================================
+   QUOTATION TITLE
+========================================================= */
+
+        .quotation-title {
+            position: relative;
+
+            text-align: center;
+
+            font-size: 20px;
+            font-weight: 800;
+
+            letter-spacing: 2px;
+
+            color: #146c43;
+
+            margin: 0 0 8px 0;
+            padding: 4px 0 7px;
+
+            text-transform: uppercase;
+        }
+
+        .quotation-title::after {
+            content: "";
+
+            position: absolute;
+
+            bottom: 0;
+            left: 42%;
+            right: 42%;
+
+            height: 2px;
+
+            background: #198754;
+
+            border-radius: 2px;
+        }
+
+
+        /* =========================================================
+   COMPANY HEADER
+========================================================= */
+
+        .company-header {
+            width: 100%;
+
+            display: table;
+            table-layout: fixed;
+
+            border: 1px solid #d7ddd9;
+
+            border-radius: 6px;
+
+            overflow: hidden;
+
+            background: #fff;
+
+            margin-bottom: 6px;
+        }
+
+
+        /* =========================================================
+   COMPANY LOGO
+========================================================= */
+
+        .company-logo {
+            width: 22%;
+
+            display: table-cell;
+
+            vertical-align: middle;
+
+            text-align: center;
+
+            padding: 10px;
+
+            background: #f7faf8;
+
+            border-right: 1px solid #d7ddd9;
+        }
+
+        .company-logo img {
+            max-width: 100%;
+            max-height: 100%;
+
+            width: auto;
+            height: auto;
+
+            object-fit: contain;
+        }
+
+
+        /* =========================================================
+   COMPANY DETAILS
+========================================================= */
+
+        .company-details {
+            width: 78%;
+
+            display: table-cell;
+
+            vertical-align: middle;
+
+            padding: 9px 12px;
+        }
+
+        .company-name {
+            font-size: 15px;
+
+            font-weight: 800;
+
+            color: #146c43;
+
+            margin-bottom: 3px;
+
+            text-transform: uppercase;
+        }
+
+        .company-address {
+            font-size: 10.5px;
+
+            color: #444;
+
+            line-height: 1.45;
+
+            margin-bottom: 5px;
+        }
+
+        .company-contact {
+            display: table;
+
+            width: 100%;
+
+            font-size: 10px;
+
+            color: #333;
+        }
+
+        .company-contact-row {
+            display: table-row;
+        }
+
+        .company-contact-item {
+            display: table-cell;
+
+            width: 50%;
+
+            padding-top: 2px;
+
+            vertical-align: middle;
+        }
+
+        .company-contact-item strong {
+            color: #146c43;
+        }
+
+
+        /* =========================================================
+   QUOTATION INFO
+========================================================= */
+
+        .quotation-info {
+            width: 100%;
+
+            display: table;
+
+            table-layout: fixed;
+
+            border: 1px solid #d7ddd9;
+
+            border-radius: 5px;
+
+            overflow: hidden;
+
+            margin-bottom: 7px;
+
+            background: #f8faf9;
+        }
+
+        .quotation-info-item {
+            display: table-cell;
+
+            width: 50%;
+
+            padding: 6px 9px;
+
+            font-size: 10.5px;
+
+            vertical-align: middle;
+        }
+
+        .quotation-info-item:first-child {
+            border-right: 1px solid #d7ddd9;
+        }
+
+        .label {
+            color: #146c43;
+
+            font-weight: 700;
+
+            margin-right: 4px;
+        }
+
+
+        /* =========================================================
+   BILL TO / SHIP TO
+========================================================= */
+
+        .customer-section {
+            width: 100%;
+
+            display: table;
+
+            table-layout: fixed;
+
+            border: 1px solid #d7ddd9;
+
+            border-radius: 6px;
+
+            overflow: hidden;
+
+            margin-bottom: 8px;
+
+            background: #fff;
+        }
+
+        .customer-box {
+            display: table-cell;
+
+            width: 50%;
+
+            vertical-align: top;
+
+            padding: 0;
+        }
+
+        .customer-box:first-child {
+            border-right: 1px solid #d7ddd9;
+        }
+
+
+        /* =========================================================
+   CUSTOMER TITLE
+========================================================= */
+
+        .customer-title {
+            padding: 5px 8px;
+
+            font-size: 10.5px;
+
+            font-weight: 800;
+
+            letter-spacing: .5px;
+
+            color: #fff;
+
+            background: #198754;
+
+            text-transform: uppercase;
+        }
+
+
+        /* =========================================================
+   CUSTOMER CONTENT
+========================================================= */
+
+        .customer-content {
+            padding: 7px 9px;
+
+            line-height: 1.5;
+
+            min-height: 72px;
+
+            font-size: 10px;
+
+            color: #333;
+        }
+
+        .customer-content strong {
+            color: #555;
+        }
+
+        .customer-name {
+            font-size: 12px;
+
+            font-weight: 800;
+
+            color: #146c43;
+
+            margin-bottom: 3px;
+
+            text-transform: uppercase;
+        }
+
+
+        /* =========================================================
+   PRODUCT TABLE
+========================================================= */
+
+        .product-table {
+            width: 100%;
+
+            border-collapse: separate;
+
+            border-spacing: 0;
+
+            table-layout: fixed;
+
+            margin: 0;
+
+            border: 1px solid #cfd8d2;
+
+            border-radius: 5px;
+
+            overflow: hidden;
+        }
+
+
+        /* =========================================================
+   PRODUCT TABLE HEADER
+========================================================= */
+
+        .product-table th {
+            background: #198754;
+
+            color: #fff;
+
+            border: 0;
+
+            border-right: 1px solid rgba(255, 255, 255, .25);
+
+            padding: 6px 4px;
+
+            vertical-align: middle;
+
+            text-align: center;
+
+            font-size: 10px;
+
+            font-weight: 700;
+
+            letter-spacing: .2px;
+
+            text-transform: uppercase;
+        }
+
+        .product-table th:last-child {
+            border-right: 0;
+        }
+
+
+        /* =========================================================
+   PRODUCT TABLE BODY
+========================================================= */
+
+        .product-table td {
+            border: 0;
+
+            border-right: 1px solid #e0e5e2;
+
+            border-bottom: 1px solid #e0e5e2;
+
+            padding: 6px 5px;
+
+            vertical-align: middle;
+
+            font-size: 10px;
+
+            background: #fff;
+        }
+
+        .product-table tbody tr:nth-child(even) td {
+            background: #f8faf9;
+        }
+
+        .product-table td:last-child {
+            border-right: 0;
+        }
+
+        .product-table tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .product-table thead {
+            display: table-header-group;
+        }
+
+        .product-table tr {
+            page-break-inside: avoid;
+        }
+
+        .empty-product-row td {
+            height: 19px;
+
+            background: #fff;
+        }
+
+        .empty-product-row:nth-child(even) td {
+            background: #f8faf9;
+        }
+
+        /* =========================================================
+   TEXT ALIGNMENT
+========================================================= */
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .product-name {
+            text-align: left;
+
+            font-weight: 600;
+
+            color: #333;
+        }
+
+
+        /* =========================================================
+   PRODUCT COLUMN WIDTH
+========================================================= */
+
+        .col-sno {
+            width: 6%;
+        }
+
+        .col-product {
+            width: 36%;
+        }
+
+        .col-hsn {
+            width: 9%;
+        }
+
+        .col-gst {
+            width: 6%;
+        }
+
+        .col-qty {
+            width: 5%;
+        }
+
+        .col-rate {
+            width: 16%;
+        }
+
+        .col-uom {
+            width: 7%;
+        }
+
+        /* .col-amount {
+            width: 15%;
+        } */
+
+
+        /* =========================================================
+   TOTALS
+========================================================= */
+
+        .totals-wrapper {
+            width: 100%;
+
+            display: table;
+
+            table-layout: fixed;
+
+            page-break-inside: avoid;
+
+            margin-top: 0;
+        }
+
+        .totals-empty {
+            display: table-cell;
+
+            width: 58%;
+
+            border-left: 1px solid #cfd8d2;
+
+            border-bottom: 1px solid #cfd8d2;
+
+            background: #fff;
+        }
+
+        .totals {
+            display: table-cell;
+
+            width: 42%;
+
+            border-right: 1px solid #cfd8d2;
+
+            border-bottom: 1px solid #cfd8d2;
+        }
+
+
+        /* =========================================================
+   TOTAL ROW
+========================================================= */
+
+        .total-row {
+            display: table;
+
+            width: 100%;
+
+            table-layout: fixed;
+        }
+
+        .total-label {
+            display: table-cell;
+
+            width: 55%;
+
+            padding: 5px 8px;
+
+            text-align: right;
+
+            border-left: 1px solid #cfd8d2;
+
+            border-bottom: 1px solid #e0e5e2;
+
+            color: #555;
+
+            font-weight: 600;
+        }
+
+        .total-value {
+            display: table-cell;
+
+            width: 45%;
+
+            padding: 5px 8px;
+
+            text-align: right;
+
+            border-left: 1px solid #cfd8d2;
+
+            border-bottom: 1px solid #e0e5e2;
+
+            font-weight: 600;
+        }
+
+
+        /* =========================================================
+   GRAND TOTAL
+========================================================= */
+
+        .grand-total {
+            font-size: 12px;
+
+            font-weight: 800;
+
+            color: #fff;
+
+            background: #146c43;
+        }
+
+        .grand-total .total-label,
+        .grand-total .total-value {
+            background: #146c43;
+
+            color: #fff;
+
+            border-color: rgba(255, 255, 255, .25);
+
+            font-weight: 800;
+        }
+
+
+        /* =========================================================
+   AMOUNT IN WORDS
+========================================================= */
+
+        .amount-words {
+            width: 100%;
+
+            border: 1px solid #cfd8d2;
+
+            border-top: 0;
+
+            padding: 7px 9px;
+
+            background: #f8faf9;
+
+            font-size: 10px;
+
+            page-break-inside: avoid;
+        }
+
+        .amount-words-label {
+            color: #146c43;
+
+            font-weight: 800;
+
+            margin-right: 4px;
+        }
+
+
+        /* =========================================================
+   FOOTER
+   PUSHES TO BOTTOM OF A4 PAGE
+========================================================= */
+
+        .footer-section {
+            width: 100%;
+
+            display: table;
+
+            table-layout: fixed;
+
+            border: 1px solid #cfd8d2;
+
+            border-radius: 6px;
+
+            overflow: hidden;
+
+            margin-top: auto;
+
+            page-break-inside: avoid;
+
+            background: #fff;
+        }
+
+
+        /* =========================================================
+   TERMS
+========================================================= */
+
+        .terms {
+            display: table-cell;
+
+            width: 57%;
+
+            vertical-align: top;
+
+            padding: 8px 9px;
+
+            border-right: 1px solid #d7ddd9;
+        }
+
+        .footer-title {
+            color: #146c43;
+
+            font-size: 10.5px;
+
+            font-weight: 800;
+
+            letter-spacing: .5px;
+
+            text-transform: uppercase;
+
+            padding-bottom: 4px;
+
+            margin-bottom: 5px;
+
+            border-bottom: 1px solid #d7ddd9;
+        }
+
+        .terms ol {
+            margin: 0;
+
+            padding-left: 15px;
+        }
+
+        .terms li {
+            margin-bottom: 3px;
+
+            line-height: 1.4;
+
+            font-size: 9.5px;
+
+            color: #444;
+        }
+
+        .terms li:last-child {
+            margin-bottom: 0;
+        }
+
+
+        /* =========================================================
+   BANK DETAILS
+========================================================= */
+
+        .bank-details {
+            display: table-cell;
+
+            width: 43%;
+
+            vertical-align: top;
+
+            padding: 8px 9px;
+        }
+
+        .bank-row {
+            display: table;
+
+            width: 100%;
+
+            margin-bottom: 3px;
+
+            font-size: 9.5px;
+        }
+
+        .bank-label {
+            display: table-cell;
+
+            width: 35%;
+
+            font-weight: 700;
+
+            color: #555;
+        }
+
+        .bank-value {
+            display: table-cell;
+
+            width: 65%;
+
+            color: #222;
+        }
+
+
+        /* =========================================================
+   SIGNATURE
+========================================================= */
+
+        .signature {
+            text-align: right;
+
+            margin-top: 12px;
+
+            color: #146c43;
+
+            font-size: 10px;
+
+            font-weight: 700;
+        }
+
+        #companySignature {
+            display: inline-block;
+
+            max-width: 110px;
+
+            max-height: 42px;
+
+            object-fit: contain;
+
+            margin-bottom: 2px;
+        }
+
+
+        /* =========================================================
+   PAGE FOOTER TEXT
+========================================================= */
+
+        .page-footer {
+            width: 100%;
+
+            margin-top: 5px;
+
+            text-align: center;
+
+            font-size: 9px;
+
+            color: #777;
+
+            padding-top: 3px;
+        }
+
+
+        /* =========================================================
+   PRINT
+========================================================= */
+
+        @media print {
+
+            html,
+            body {
+                width: 100%;
+                height: auto;
+
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                background: #fff;
+            }
+
+            .quotation {
+                width: 100%;
+
+                min-height: 270mm;
+
+                margin: 0;
+
+                box-shadow: none;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .product-table thead {
+                display: table-header-group;
+            }
+
+            .product-table tr,
+            .totals-wrapper,
+            .amount-words,
+            .footer-section {
+                page-break-inside: avoid;
+            }
+
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="quotation">
+
+        <!-- ======= TITLE =============== -->
+
+        <div class="quotation-title">
+            QUOTATION
+        </div>
+
+
+        <!-- =========== COMPANY HEADER ================ -->
+
+        <div class="company-header">
+
+            <div class="company-logo">
+                <img id="companyLogo" src="img/logo.png" alt="Company Logo">
+            </div>
+
+            <div class="company-details">
+
+                <div class="company-name" id="companyName">Jaysan Agri Industrial</div>
+
+                <div class="company-address" id="companyAddress">JAYSAN Agri Industrial
+                    80-1, Valiyampalayam,
+                    S.S Garden, Vilankuruchi Post,
+                    Coimbatore - 641035,
+                    Tamil Nadu, India.</div>
+
+                <div class="company-contact">
+
+                    <div class="company-contact-row">
+
+                        <div class="company-contact-item">
+                            <strong>GSTIN:</strong>
+                            <span id="companyGST">33AALFJ3271B1ZQ</span>
+                        </div>
+
+                        <div class="company-contact-item">
+                            <strong>Email:</strong>
+                            <span id="companyEmail">jaysanagriindustrial@gmail.com</span>
+                        </div>
+
+                    </div>
+
+                    <div class="company-contact-row">
+
+                        <div class="company-contact-item">
+                            <strong>Phone:</strong>
+                            <span id="companyPhone">+91 94435 11997</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ========== QUOTATION NUMBER / DATE ============= -->
+
+        <div class="quotation-info">
+
+            <div class="quotation-info-item">
+
+                <span class="label">
+                    Quotation No:
+                </span>
+
+                <span id="quotationNo"></span>
+
+            </div>
+
+            <div class="quotation-info-item">
+
+                <span class="label">
+                    Date:
+                </span>
+
+                <span id="quotationDate"></span>
+
+            </div>
+
+        </div>
+
+
+        <!-- ========== BILL TO / SHIP TO ============= -->
+
+        <div class="customer-section">
+
+            <!-- BILL TO -->
+
+            <div class="customer-box">
+
+                <div class="customer-title">
+                    BILL TO
+                </div>
+
+                <div class="customer-content">
+
+                    <div class="customer-name" id="billName"></div>
+
+                    <strong>Phone:</strong>
+                    <span id="billPhone"></span>
+                    <br>
+
+                    <strong>Address:</strong>
+                    <span id="billAddress"></span>
+
+
+                </div>
+
+            </div>
+
+
+            <!-- SHIP TO -->
+
+            <div class="customer-box">
+
+                <div class="customer-title">
+                    SHIP TO
+                </div>
+
+                <div class="customer-content">
+
+                    <div class="customer-name" id="shipName"></div>
+
+                    <strong>Phone:</strong>
+                    <span id="shipPhone"></span>
+                    <br>
+
+                    <strong>Address:</strong>
+                    <span id="shipAddress"></span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ============= PRODUCT TABLE =============== -->
+
+        <table class="product-table">
+
+            <thead>
+
+                <tr>
+
+                    <th class="col-sno">
+                        S.No
+                    </th>
+
+                    <th class="col-product">
+                        Product
+                    </th>
+
+                    <th class="col-qty">
+                        Qty
+                    </th>
+
+                    <th class="col-uom">
+                        UOM
+                    </th>
+
+                    <th class="col-hsn">
+                        HSN/SAC
+                    </th>
+
+                    <th class="col-rate">
+                        Rate
+                    </th>
+
+                    <th class="col-discount">
+                        Discount
+                    </th>
+
+                    <th class="col-gst">
+                        GST
+                    </th>
+
+                    <th class="col-amount">
+                        Amount
+                    </th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="quotationProducts">
+
+            </tbody>
+
+        </table>
+
+
+        <!-- ============ TOTALS ================= -->
+
+        <div class="totals-wrapper">
+
+            <div class="totals-empty"></div>
+
+            <div class="totals">
+
+                <div class="total-row">
+
+                    <div class="total-label">
+                        Sub Total
+                    </div>
+
+                    <div class="total-value" id="subTotal">
+                        ₹0.00
+                    </div>
+
+                </div>
+
+
+                <div class="total-row">
+
+                    <div class="total-label">
+                        GST
+                    </div>
+
+                    <div class="total-value" id="gstTotal">
+                        ₹0.00
+                    </div>
+
+                </div>
+
+
+                <div class="total-row grand-total">
+
+                    <div class="total-label">
+                        TOTAL
+                    </div>
+
+                    <div class="total-value" id="grandTotal">
+                        ₹0.00
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ==========  AMOUNT IN WORDS ============= -->
+
+        <div class="amount-words">
+
+            <span class="amount-words-label">
+                Amount in Words:
+            </span>
+
+            <span id="amountInWords"></span>
+
+        </div>
+
+
+        <!-- ============= FOOTER ==================== -->
+
+        <div class="footer-section">
+
+            <!-- TERMS -->
+
+            <div class="terms">
+
+                <div class="footer-title">
+                    TERMS & CONDITIONS
+                </div>
+
+                <div id="companyTerms">
+                    <ol>
+                        <li>Rates are for Ex work, Transport cost will be extra.</li>
+                        <li>Payment terms are strictly as per the agreed schedule.</li>
+                        <li>Goods once sold will not be taken back.</li>
+                        <li>Transport/courier charges will be added extra.</li>
+                    </ol>
+                </div>
+
+            </div>
+
+
+            <!-- BANK DETAILS -->
+
+            <div class="bank-details">
+
+                <div class="footer-title">
+                    BANK DETAILS
+                </div>
+
+
+                <div class="bank-row">
+
+                    <div class="bank-label">
+                        Bank
+                    </div>
+
+                    <div class="bank-value" id="bankName">Canara Bank (CC) - 5516</div>
+
+                </div>
+
+
+                <div class="bank-row">
+
+                    <div class="bank-label">
+                        A/C Name
+                    </div>
+
+                    <div class="bank-value" id="holderName">Jaysan</div>
+
+                </div>
+
+
+                <div class="bank-row">
+
+                    <div class="bank-label">
+                        A/C No
+                    </div>
+
+                    <div class="bank-value" id="accountNo">125008485516</div>
+
+                </div>
+
+
+                <div class="bank-row">
+
+                    <div class="bank-label">
+                        IFSC
+                    </div>
+
+                    <div class="bank-value" id="ifscCode">Arachalur & CNRB0001029</div>
+
+                </div>
+
+
+                <div class="signature">
+
+                    <img id="companySignature" src="" alt="Signature" style="max-width:120px; max-height:50px;">
+
+                    <br>
+
+                    Authorized Signature
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ========  PAGE NUMBER =================== -->
+
+        <div class="page-footer">
+            This is a computer-generated quotation.
+        </div>
+
+    </div>
+
+    <div class="text-center">
+        <button type="button" class="btn btn-outline-primary my-3" id="download_quotation_btn">Download <i
+                class="fa-solid fa-file-arrow-down"></i></button>
+    </div>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- jQuery UI -->
+    <script src="https://code.jquery.com/ui/1.13.1/jquery-ui.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- Bootstrap -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Font Awesome -->
+    <script src="https://kit.fontawesome.com/86b62f3d3e.js" crossorigin="anonymous"></script>
+
+    <script src="js/quotation_print.js" type="module"></script>
+
+</body>
+
+</html>

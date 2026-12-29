@@ -8,7 +8,7 @@ $payment_date = test_input($_POST['payment_date']);
 $oid = test_input($_POST['oid']);
 $ref_no = test_input($_POST['ref_no']);
 $utr_no = test_input($_POST['utr_no']);
-
+$bank_id = test_input($_POST['bank_id']);
 $customer_id = test_input($_POST['customer_id']);
 
  
@@ -50,7 +50,7 @@ echo "Admin Firebase UIDs: " . implode(", ", $admin_firebase_uids) . "<br>";
     $body = "A payment of amount" .$amount. "has been made for order number". $order_no. " Utr No:" . $utr_no . " Please review and approve the payment.";
     $url = "https://jaysan.cloud/sales_payment_approval.html";
  send_fcm($admin_firebase_uids, $title, $body, $url);
- $sql = "INSERT INTO jaysan_payment ( amount, payment_date, oid, ref_no, sts,utr_no) VALUES ( $amount,$payment_date,$oid, $ref_no, 'not_approve',$utr_no)";
+ $sql = "INSERT INTO jaysan_payment ( amount, payment_date, oid, ref_no, sts,utr_no, bank_id) VALUES ( $amount,$payment_date,$oid, $ref_no, 'not_approve',$utr_no, $bank_id)";
 
   if ($conn->query($sql) === TRUE) {
    $payment_id = $conn->insert_id;

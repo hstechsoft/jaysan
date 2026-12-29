@@ -40,9 +40,41 @@ $(document).ready(function () {
 
 
   get_final_product();
-  get_company_report('', '', '', '', '', '');
+  get_company_report('', '', '', '', '', '', '');
 
 
+  $("#thead_qty").on("dblclick", function () {
+
+    let rows = $("#sales_summary_tbody tr");
+
+    if (rows.length > 0) {
+
+      let total_qty = 0;
+
+      rows.each(function () {
+        let qtyText = $(this).find("td").eq(2).text().trim();
+
+
+        qtyText = qtyText.replace(/,/g, '');
+
+        let qty = Number(qtyText) || 0;
+
+        total_qty += qty;
+      });
+
+      let formatted = total_qty.toLocaleString('en-IN');
+
+      $("#priceTotalCard").text("Total Quantity: " + formatted);
+      $("#priceTotalCard").fadeIn(200);
+
+      setTimeout(() => {
+        $("#priceTotalCard").fadeOut(300);
+      }, 15000);
+
+    } else {
+      salert("Warning", "No Data Found.", "warning");
+    }
+  });
 
   $("#thead_price").on("dblclick", function () {
 
@@ -80,8 +112,8 @@ $(document).ready(function () {
 
   $('#employee').on('input', function () {
     //check the value not empty
+    $('#employee').data("emp_id", '');
     if ($(this).val() != "") {
-      $('#employee').data("emp_id", '');
 
       $(this).autocomplete({
         //get data from databse return as array of object which contain label,value
@@ -193,6 +225,8 @@ $(document).ready(function () {
   $("#product").on("change", function () {
     var product_id = $(this).val();
     $("#model, #type").val(0)
+    $('#sub_type_div').empty();
+    $('#product_sub_type_card').addClass('d-none');
     if (product_id > 0) {
       get_final_productmodel(product_id);
     } else {
@@ -203,12 +237,24 @@ $(document).ready(function () {
   $("#model").on("change", function () {
     var model_id = $(this).val();
     $("#type").val(0)
+    $('#sub_type_div').empty();
+    $('#product_sub_type_card').addClass('d-none');
     if (model_id > 0) {
       get_final_producttype(model_id);
     } else {
       shw_toast("Warning", "First Select The Model!");
     }
   })
+
+  $("#type").on("change", function () {
+
+    $('#sub_type_div').empty();
+    $('#product_sub_type_card').addClass('d-none');
+    var type_id = $(this).val();
+    if (type_id > 0) {
+      get_jaysan_model_subtype(type_id);
+    }
+  });
 
   $("#generate_summary").on("click", function () {
 
@@ -231,6 +277,13 @@ $(document).ready(function () {
 
     }
 
+    var selected_sub_type_ids = [];
+
+    $('.sub_type_chk:checked').each(function () {
+      selected_sub_type_ids.push(Number($(this).val()));
+    });
+
+    console.log(selected_sub_type_ids);
 
 
     let hasFilter =
@@ -239,7 +292,8 @@ $(document).ready(function () {
       product_id !== null ||
       model_id !== null ||
       type_id !== null ||
-      sale_order_date !== null;
+      sale_order_date !== null ||
+      selected_sub_type_ids.length > 0;
 
     console.log({
       emp_id,
@@ -247,7 +301,8 @@ $(document).ready(function () {
       product_id,
       model_id,
       type_id,
-      sale_order_date
+      sale_order_date,
+      selected_sub_type_ids
     });
     if (!hasFilter) {
       salert("Warning", "Fill At least one filter", "warning");
@@ -256,13 +311,24 @@ $(document).ready(function () {
 
 
 
-    get_company_report(emp_id, sale_order_date, cus_id, product_id, type_id, model_id);
+    get_company_report(emp_id, sale_order_date, cus_id, product_id, type_id, model_id, selected_sub_type_ids);
   });
 
 });
 
 
+function updateSubTypeSelectedCount() {
 
+    var selected_count = $('.sub_type_chk:checked').length;
+
+    $('#sub_type_selected_count').text(selected_count);
+}
+
+$(document).on('change', '.sub_type_chk', function () {
+
+    updateSubTypeSelectedCount();
+
+});
 
 
 
@@ -417,9 +483,160 @@ function get_final_producttype(model_id) {
 
 }
 
-function get_company_report(emp_id, sale_order_date, customer_id, product_id, type_id, model_id) {
+function get_jaysan_model_subtype(type_id) {
 
-  console.log("emp_id: " + emp_id, "sale_order_date: " + sale_order_date, "customer_id: " + customer_id, "product_id: " + product_id, "type_id: " + type_id, "model_id: " + model_id);
+
+
+  $.ajax({
+    url: "php/get_jaysan_model_subtype_sale.php",
+    type: "get", //send it through get method
+    data: {
+      mtid: type_id,
+      subgroup_id: '0'
+
+
+    },
+    success: function (response) {
+      //console.log
+
+      $('#sub_type_div').empty();
+      $('#product_sub_type_card').removeClass('d-none');
+
+      if (response.trim() !== "error" && response.trim() !== "0 result") {
+
+        var obj = JSON.parse(response);
+        var app_html = "";
+
+        obj.forEach(function (section, index) {
+
+          var price_details = JSON.parse(section.price_details || "[]");
+
+          var collapse_id = "sub_type_collapse_" + index;
+          var heading_id = "sub_type_heading_" + index;
+
+          var section_title = section.sec_name === null
+            ? "Additional Features"
+            : section.sec_name;
+
+          var inputs_html = "";
+
+          price_details.forEach(function (item) {
+
+            var is_checkbox = section.sec_name === null;
+            var input_type = is_checkbox ? "checkbox" : "radio";
+
+            var input_name = is_checkbox
+              ? "sub_type_additional[]"
+              : "sub_type_radio_" + index;
+
+            var discount_html = Number(item.discount) > 0
+              ? `<span class="sub-type-offer">
+                       ${item.discount} /- Offer
+                   </span>`
+              : "";
+
+            inputs_html += `
+                <div class="sub-type-option">
+
+                    <div class="form-check">
+
+                        <input
+                            class="form-check-input sub_type_chk"
+                            type="${input_type}"
+                            name="${input_name}"
+                            id="chk_${item.msid}"
+                            value="${item.msid}"
+                            data-msid="${item.msid}"
+                            data-price="${item.price}"
+                            data-discount="${item.discount}"
+                            data-is_reduce="${item.is_reduce}"
+                        >
+
+                        <label
+                            class="form-check-label"
+                            for="chk_${item.msid}">
+
+                            <span class="sub-type-name">
+                                ${item.subtype_name}
+                            </span>
+
+                            ${discount_html}
+
+                        </label>
+
+                    </div>
+
+                </div>
+            `;
+          });
+
+          app_html += `
+            <div class="accordion-item sub-type-section">
+
+                <h2 class="accordion-header" id="${heading_id}">
+
+                    <button
+                        class="accordion-button collapsed sub-type-section-btn"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#${collapse_id}"
+                        aria-expanded="false"
+                        aria-controls="${collapse_id}">
+
+                        <span class="sub-type-section-title">
+                            ${section_title}
+                        </span>
+
+                        <span class="badge sub-type-count ms-auto me-2">
+                            ${price_details.length}
+                        </span>
+
+                    </button>
+
+                </h2>
+
+                <div
+                    id="${collapse_id}"
+                    class="accordion-collapse collapse"
+                    aria-labelledby="${heading_id}">
+
+                    <div class="accordion-body sub-type-section-body">
+
+                        <div class="sub-type-options-grid">
+                            ${inputs_html}
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        `;
+        });
+
+        $('#sub_type_div').append(app_html);
+
+        updateSubTypeSelectedCount();
+      }
+
+
+
+
+
+    },
+    error: function (xhr) {
+      //Do Something to handle error
+    }
+  });
+
+
+
+
+}
+
+function get_company_report(emp_id, sale_order_date, customer_id, product_id, type_id, model_id, sub_type_id) {
+
+  console.log("emp_id: " + emp_id, "sale_order_date: " + sale_order_date, "customer_id: " + customer_id, "product_id: " + product_id, "type_id: " + type_id, "model_id: " + model_id, "sub_type_id: " + sub_type_id);
 
   $.ajax({
     url: "php/get_company_report.php",
@@ -432,6 +649,7 @@ function get_company_report(emp_id, sale_order_date, customer_id, product_id, ty
       product_id: product_id,
       type_id: type_id,
       model_id: model_id,
+      sub_type_id: sub_type_id,
     },
     success: function (response) {
       console.log(response);
@@ -477,7 +695,7 @@ function get_company_report(emp_id, sale_order_date, customer_id, product_id, ty
                       </div>
                     </div>
                 </td>
-                <td>${0}</td>
+                <td>${item.req_qty}</td>
                 <td>₹<b class="text-primary">${item.total_amount}</b></td>
               </tr>`);
             })
@@ -670,13 +888,14 @@ function get_company_report(emp_id, sale_order_date, customer_id, product_id, ty
 
             let productHtml = `<div style="max-height:400px;overflow:auto">
                   <table class="table table-sm">
-                  <tr class='head'><th>#</th><th>Product</th><th>Amount</th></tr>`;
+                  <tr class='head'><th>#</th><th>Product</th><th>Qty</th><th>Amount</th></tr>`;
 
             product.forEach((p, i) => {
               productHtml += `
                   <tr>
                     <td>${i + 1}</td>
                     <td>${p.product} - ${p.model_name} (${p.type_name})</td>
+                    <td>${p.req_qty}</td>
                     <td>₹${p.total_amount.toLocaleString('en-IN')}</td>
                   </tr>`;
             });
@@ -741,13 +960,14 @@ function get_company_report(emp_id, sale_order_date, customer_id, product_id, ty
 
             let empHtml = `<div style="max-height:220px;overflow:auto">
                   <table class="table table-sm">
-                  <tr class='head'><th>#</th><th>Employee</th><th>Amount</th></tr>`;
+                  <tr class='head'><th>#</th><th>Employee</th><th>Qty</th><th>Amount</th></tr>`;
 
             employee.forEach((e, i) => {
               empHtml += `
                 <tr>
                   <td>${i + 1}</td>
                   <td>${e.emp_name}</td>
+                  <td>${e.req_qty}</td>
                   <td>₹${e.total_amount.toLocaleString('en-IN')}</td>
                 </tr>`;
             });
@@ -820,13 +1040,14 @@ function get_company_report(emp_id, sale_order_date, customer_id, product_id, ty
 
             let cusHtml = `<div style="max-height:220px;overflow:auto">
               <table class="table table-sm">
-              <tr class='head'><th>#</th><th>Customer</th><th>Amount</th></tr>`;
+              <tr class='head'><th>#</th><th>Customer</th><th>Qty</th><th>Amount</th></tr>`;
 
             customer.forEach((c, i) => {
               cusHtml += `
                 <tr>
                   <td>${i + 1}</td>
                   <td>${c.cus_name}</td>
+                  <td>${c.req_qty}</td>
                   <td>₹${c.total_amount.toLocaleString('en-IN')}</td>
                 </tr>`;
             });

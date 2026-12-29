@@ -6,7 +6,7 @@
  $ref_no = test_input($_POST['ref_no']);
  $payment_id = test_input($_POST['payment_id']);
 $pay_date = test_input($_POST['pay_date']);
-
+$bank_id = test_input($_POST['bank_id']);
 
 
  
@@ -54,7 +54,7 @@ if ($conn->query($sql_delete_advance) === TRUE) {
 
 
 $sql = "SET time_zone = '+05:30';"; 
-$sql .= "UPDATE jaysan_payment SET amount = $amount, utr_no = $utr_no, ref_no = $ref_no, payment_date = $pay_date WHERE jaysan_payment.payment_id = $payment_id";
+$sql .= "UPDATE jaysan_payment SET amount = $amount, utr_no = $utr_no, ref_no = $ref_no, payment_date = $pay_date, bank_id = $bank_id WHERE jaysan_payment.payment_id = $payment_id";
 
 
 

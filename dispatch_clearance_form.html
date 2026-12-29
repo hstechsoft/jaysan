@@ -254,6 +254,12 @@
                                     </label>
                                     <input id='gst' type='text' class='form-control' required>
                                 </div>
+
+                                <div class='input-group mb-2'>
+                                    <select id='godown_bank' class='form-control mrequired' required>
+                                        <option value=''>Select Bank</option>
+                                    </select>
+                                </div>
                                 <div class="d-flex justify-content-center">
                                     <button class="btn btn-primary btn-sm" type="button" id="add_godown_btn">
                                         Add</button>
@@ -340,8 +346,21 @@
 
                             <div class='input-group mb-2'>
                                 <div class='input-group-prepend '>
+                                    <span class='input-group-text ' id='delivery_from_label'>
+                                        Delivery From </span>
+
+                                </div>
+                                <select class='custom-select form-control' id='delivery_from'>
+                                    <option disabled selected>Choose Machine/Spare From...</option>
+
+
+                                </select>
+                            </div>
+
+                            <div class='input-group mb-2'>
+                                <div class='input-group-prepend '>
                                     <span class='input-group-text ' id='basic-addon1'>
-                                        godown </span>
+                                        Bill From </span>
 
                                 </div>
                                 <select class='custom-select form-control' id='godown'>
@@ -371,6 +390,15 @@
                                     aria-hidden="true"></i> </button>
                         </div>
                         <div class="card-body">
+
+                            <div class='input-group mb-2' disabled>
+                                <label class='input-group-text' for='buy_name'><span>
+                                        Customer Name
+                                    </span>
+                                </label>
+                                <input id='buy_name' type='text' class='form-control' disabled>
+                            </div>
+
                             <div class='input-group mb-2 ' disabled>
                                 <textarea class='form-control' id='buyer' placeholder='buyer' rows='2'
                                     disabled></textarea>
@@ -416,8 +444,15 @@
                             </div>
                         </div>
                         <div class="card-body">
+                            <div class='input-group mb-2' disabled>
+                                <label class='input-group-text' for='ship_to_name'><span>
+                                        Consignee Name
+                                    </span>
+                                </label>
+                                <input id='ship_to_name' type='text' class='form-control'>
+                            </div>
                             <div class='input-group mb-2 '>
-                                <textarea class='form-control' id='consignee' placeholder='consignee'
+                                <textarea class='form-control' id='consignee' placeholder='consignee' disabled
                                     rows='2'></textarea>
                             </div>
 
@@ -426,7 +461,7 @@
                                         Gst
                                     </span>
                                 </label>
-                                <input id='con_gst' type='text' class='form-control'>
+                                <input id='con_gst' type='text' class='form-control' disabled>
                             </div>
 
                             <div class='input-group mb-2'>
@@ -443,7 +478,7 @@
                                         Contact
                                     </span>
                                 </label>
-                                <input id='con_contact' type='text' class='form-control'>
+                                <input id='con_contact' type='text' class='form-control' disabled>
                             </div>
 
                         </div>

@@ -90,14 +90,30 @@ ON DUPLICATE KEY UPDATE
   emp_id = $emp_id,
   pay_month = $pay_month";
  
-  if ($conn->query($sql) === TRUE) {
+  // if ($conn->query($sql) === TRUE) {
    
-    echo $emp_name ." - ok";
-  } else {
-    echo "Error: " . $sql . "<br>" . $conn->error;
-  }
+  //   echo $emp_name ." - ok";
+  // } else {
+  //   echo "Error: " . $sql . "<br>" . $conn->error;
+  // }
 
- 
+ if ($conn->query($sql) === TRUE) {
+
+    echo json_encode([
+        "status" => "success",
+        "emp_name" => trim($emp_name, "'"),
+        "message" => trim($emp_name, "'") . " uploaded successfully"
+    ]);
+
+} else {
+
+    echo json_encode([
+        "status" => "error",
+        "emp_name" => trim($emp_name, "'"),
+        "message" => trim($emp_name, "'") . " upload failed"
+    ]);
+
+}
 
 
 

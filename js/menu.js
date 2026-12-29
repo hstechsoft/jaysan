@@ -140,25 +140,46 @@ $(document).ready(function () {
         // localStorage.clear();
         // location.reload()
 
+        if (!swal) {
+          Swal.fire({
+            title: "Are you sure? ",
+            text: "You will logout",
+            icon: "warning",
+            buttons: [
+              'No, cancel it!',
+              'Yes, I am sure!'
+            ],
+            dangerMode: true,
+          }).then(function (isConfirm) {
+            if (isConfirm) {
+              localStorage.clear();
+              window.location.replace("login.html");
 
-        swal({
-          title: "Are you sure? ",
-          text: "You will logout",
-          icon: "warning",
-          buttons: [
-            'No, cancel it!',
-            'Yes, I am sure!'
-          ],
-          dangerMode: true,
-        }).then(function (isConfirm) {
-          if (isConfirm) {
-            localStorage.clear();
-            window.location.replace("login.html");
+            } else {
+              Swal.fire("Cancelled", "", "error");
+            }
+          })
+        }
+        else {
+          swal({
+            title: "Are you sure? ",
+            text: "You will logout",
+            icon: "warning",
+            buttons: [
+              'No, cancel it!',
+              'Yes, I am sure!'
+            ],
+            dangerMode: true,
+          }).then(function (isConfirm) {
+            if (isConfirm) {
+              localStorage.clear();
+              window.location.replace("login.html");
 
-          } else {
-            swal("Cancelled", "", "error");
-          }
-        })
+            } else {
+              swal("Cancelled", "", "error");
+            }
+          })
+        }
       });
       console.log(role, cun);
 
@@ -297,13 +318,13 @@ function loadTodayAttendance1() {
 
 // Get today's date
 function getToday() {
-    const today = new Date();
+  const today = new Date();
 
-    const dd = String(today.getDate()).padStart(2, '0');
-    const mm = String(today.getMonth() + 1).padStart(2, '0');
-    const yyyy = today.getFullYear();
+  const dd = String(today.getDate()).padStart(2, '0');
+  const mm = String(today.getMonth() + 1).padStart(2, '0');
+  const yyyy = today.getFullYear();
 
-    return yyyy + '-' + mm + '-' + dd;
+  return yyyy + '-' + mm + '-' + dd;
 }
 
 function get_exp_sum(emp_id) {

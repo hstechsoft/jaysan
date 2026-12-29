@@ -360,7 +360,12 @@ $(document).ready(function () {
 
 
 
-
+  $('#update_btn').on('click', function () {
+    salert("success", "Update successful", "success");
+    setTimeout(function () {
+      location.reload();
+    }, 1000);
+  });
 
 
 
@@ -1796,7 +1801,7 @@ $(document).ready(function () {
   $("#del_btn").on("click", function () {
 
     var process_id = $(this).val();
-    if(process_id <= 0 ){
+    if (process_id <= 0) {
       salert("Warning", "Data Missing!, Try Later.", "warning");
       return;
     }
@@ -2272,7 +2277,7 @@ $(document).ready(function () {
 
     var is_default = $("#is_default").is(":checked") ? 1 : 0;
 
-    if(godown_id && openning_stock >=0 && ori_process_id){
+    if (godown_id && openning_stock >= 0 && ori_process_id) {
       update_manual_stock(openning_stock, ori_process_id, godown_id, depart_id, section_id);
     }
 
@@ -2463,8 +2468,8 @@ function getUsedQty(partId) {
 
 function clear() {
   $("#welding_table").empty();
-  // if ($("#update_btn").hasClass("d-none") == false)
-  //   $("#update_btn").addClass("d-none")
+  if ($("#update_btn").hasClass("d-none") == false)
+    $("#update_btn").addClass("d-none")
 
   if ($("#del_btn").hasClass("d-none") == false)
     $("#del_btn").addClass("d-none")
@@ -2711,44 +2716,58 @@ function update_wel_process_default(output_part, component_cat, is_default, proc
       process_id: process_id,
 
     },
+    dataType: "json",
     success: function (response) {
       console.log(response);
 
-
-      if (response.trim() == "ok") {
-
+      if (response.status === "ok") {
         shw_toast("Success", "Updated Successfully!");
         get_bom_process_details1($("#ma_name").data("pro_id"));
       }
       else {
-        let res = JSON.parse(response);
 
-        if (res.processes) {
+        // Handle both JSON string and JavaScript object
+        let res = typeof response === "string"
+          ? JSON.parse(response)
+          : response;
+
+        if (res.processes && Array.isArray(res.processes)) {
 
           $("#default_btn").data("output_part", output_part);
           $("#default_btn").data("component_cat", component_cat);
-          $(".default_process_list").empty(); // clear old list
+
+          $(".default_process_list").empty();
+
           $("#defaultProcess").modal("show");
 
           res.processes.forEach(function (item) {
+
             $(".default_process_list").append(`
-                      <li data-id="${item.process_id}" class="d-flex justify-content-between">
-                        <label class="form-check-label" for="process_${item.process_id}">
-                          ${item.process_title}
-                        </label>
-                        <input 
-                          class="form-check-input" 
-                          type="radio" 
-                          name="flexRadioDefault" 
-                          id="process_${item.process_id}" 
-                          value="${item.process_id}">
-                      </li>
-                    `);
+                <li data-id="${item.process_id}" class="d-flex justify-content-between">
+                    <label class="form-check-label" for="process_${item.process_id}">
+                        ${item.process_title}
+                    </label>
+                    <input
+                        class="form-check-input"
+                        type="radio"
+                        name="flexRadioDefault"
+                        id="process_${item.process_id}"
+                        value="${item.process_id}">
+                </li>
+            `);
+
           });
 
         } else {
+
           $("#defaultProcess").modal("hide");
-          salert("Warning", response, "warning");
+
+          salert(
+            "Warning",
+            res.message || res.status || "Something went wrong.",
+            "warning"
+          );
+
         }
       }
 
@@ -3461,30 +3480,30 @@ function del_process_list(process_id) {
 
   //   })
 
-    console.log(process_id);
+  console.log(process_id);
 
 
 
 
-    $.ajax({
+  $.ajax({
 
-      url: 'php/del_wel_process1.php',
-      method: 'POST',
-      data: {
+    url: 'php/del_wel_process1.php',
+    method: 'POST',
+    data: {
 
-        process_id: process_id,
+      process_id: process_id,
 
-        // inputPartsData: inputPartsData,
+      // inputPartsData: inputPartsData,
 
-      },
-      success: function (response) {
-        console.log(response);
-        if (response.trim() == "ok") {
-          issaved = "yes"
-          location.reload()
-        }
+    },
+    success: function (response) {
+      console.log(response);
+      if (response.trim() == "ok") {
+        issaved = "yes"
+        location.reload()
       }
-    });
+    }
+  });
 
 
 
@@ -3683,8 +3702,8 @@ function get_bom_process_details1(process_id) {
           if ($("#del_btn").hasClass("d-none"))
             $("#del_btn").removeClass("d-none")
 
-          // if ($("#update_btn").hasClass("d-none"))
-          //   $("#update_btn").removeClass("d-none")
+          if ($("#update_btn").hasClass("d-none"))
+            $("#update_btn").removeClass("d-none")
 
 
           var obj1 = JSON.parse(response);
@@ -3726,8 +3745,8 @@ function get_bom_process_details1(process_id) {
         }
         else {
           // $("#@id@") .append("<td colspan='0' scope='col'>No Data</td>");
-          // if ($("#update_btn").hasClass("d-none") == false)
-          //   $("#update_btn").addClass("d-none")
+          if ($("#update_btn").hasClass("d-none") == false)
+            $("#update_btn").addClass("d-none")
 
           if ($("#del_btn").hasClass("d-none") == false)
             $("#del_btn").addClass("d-none")
@@ -3786,8 +3805,8 @@ function get_bom_process_details(part_id, component_cat) {
           if ($("#del_btn").hasClass("d-none"))
             $("#del_btn").removeClass("d-none")
 
-          // if ($("#update_btn").hasClass("d-none"))
-          //   $("#update_btn").removeClass("d-none")
+          if ($("#update_btn").hasClass("d-none"))
+            $("#update_btn").removeClass("d-none")
 
 
           var obj1 = JSON.parse(response);
@@ -3822,8 +3841,8 @@ function get_bom_process_details(part_id, component_cat) {
         }
         else {
           // $("#@id@") .append("<td colspan='0' scope='col'>No Data</td>");
-          // if ($("#update_btn").hasClass("d-none") == false)
-          //   $("#update_btn").addClass("d-none")
+          if ($("#update_btn").hasClass("d-none") == false)
+            $("#update_btn").addClass("d-none")
 
           if ($("#del_btn").hasClass("d-none") == false)
             $("#del_btn").addClass("d-none")
@@ -4131,8 +4150,8 @@ function get_bom_process_details_summary(part_id, component_cat) {
           $("#welding_table").empty();
           $("#process_title").val('');
           $('#process_default').prop("checked", false);
-          // if ($("#update_btn").hasClass("d-none") == false)
-          //   $("#update_btn").addClass("d-none")
+          if ($("#update_btn").hasClass("d-none") == false)
+            $("#update_btn").addClass("d-none")
 
           if ($("#del_btn").hasClass("d-none") == false)
             $("#del_btn").addClass("d-none")

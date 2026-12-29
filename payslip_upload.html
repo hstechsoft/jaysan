@@ -21,7 +21,294 @@
   <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/smoothness/jquery-ui.css">
 
 
+  <style>
+    /* Full page upload overlay */
+    #uploadOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(5px);
+      z-index: 99999;
 
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Overlay card */
+    .upload-overlay-card {
+      background: #ffffff;
+      width: 380px;
+      max-width: 90%;
+      padding: 35px 30px;
+      border-radius: 18px;
+      text-align: center;
+      box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Upload icon */
+    .upload-animation {
+      width: 90px;
+      height: 90px;
+      background: #e8f1ff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      animation: uploadPulse 1.5s infinite;
+    }
+
+    .upload-animation i {
+      font-size: 50px;
+      color: #0d6efd;
+      animation: uploadBounce 1s infinite;
+    }
+
+    /* Pulse animation */
+    @keyframes uploadPulse {
+      0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(13, 110, 253, 0.3);
+      }
+
+      70% {
+        transform: scale(1.05);
+        box-shadow: 0 0 0 15px rgba(13, 110, 253, 0);
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    /* Icon bounce */
+    @keyframes uploadBounce {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-8px);
+      }
+    }
+
+    .upload-overlay-card h4 {
+      font-weight: 700;
+      color: #212529;
+      margin-bottom: 10px;
+    }
+
+    #uploadProgressText {
+      color: #6c757d;
+      font-size: 15px;
+      margin-bottom: 20px;
+    }
+
+    /* Progress bar */
+    .upload-progress-bar {
+      width: 100%;
+      height: 10px;
+      background: #e9ecef;
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    #uploadProgressFill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #0d6efd, #20c997);
+      border-radius: 20px;
+      transition: width 0.3s ease;
+    }
+
+    #uploadProgressCount {
+      font-weight: 700;
+      color: #0d6efd;
+      font-size: 16px;
+    }
+
+    .upload-wait-text {
+      font-size: 12px;
+      color: #adb5bd;
+      margin-top: 20px;
+    }
+
+    /* SALERT STYLING */
+
+    .payslip-popup {
+      border-radius: 14px !important;
+      padding: 20px !important;
+    }
+
+    .payslip-summary {
+      text-align: left;
+      font-family: Arial, sans-serif;
+    }
+
+    /* Summary cards */
+    .summary-cards {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+
+    .summary-card {
+      flex: 1;
+      padding: 12px 6px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .total-card {
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .success-card {
+      background: #ecfdf5;
+      color: #047857;
+    }
+
+    .failed-card {
+      background: #fef2f2;
+      color: #dc2626;
+    }
+
+    .summary-number {
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .summary-label {
+      font-size: 11px;
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    /* Accordion */
+    .payslip-summary .accordion-item {
+      border: 1px solid #e5e7eb;
+      border-radius: 9px !important;
+      overflow: hidden;
+    }
+
+    .payslip-summary .accordion-button {
+      padding: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      background: #ffffff;
+      box-shadow: none;
+    }
+
+    .payslip-summary .accordion-button:not(.collapsed) {
+      background: #f8fafc;
+    }
+
+    .accordion-title {
+      flex: 1;
+      margin-left: 8px;
+    }
+
+    .status-icon {
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      font-weight: bold;
+      font-size: 12px;
+    }
+
+    .success-icon {
+      background: #d1fae5;
+      color: #059669;
+    }
+
+    .failed-icon {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .employee-count {
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      margin-right: 8px;
+    }
+
+    .success-count {
+      background: #d1fae5;
+      color: #047857;
+    }
+
+    .failed-count {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    /* Employee list */
+    .payslip-summary .accordion-body {
+      padding: 8px;
+    }
+
+    .employee-list {
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .employee-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 7px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+    }
+
+    .employee-row:last-child {
+      border-bottom: none;
+    }
+
+    .employee-index {
+      color: #94a3b8;
+      width: 20px;
+      font-size: 11px;
+    }
+
+    .employee-name {
+      flex: 1;
+      color: #334155;
+      overflow-wrap: anywhere;
+    }
+
+    .employee-status {
+      font-weight: bold;
+      font-size: 13px;
+    }
+
+    .success-list .employee-status {
+      color: #059669;
+    }
+
+    .failed-list .employee-status {
+      color: #dc2626;
+    }
+
+    .success-accordion {
+      border-color: #a7f3d0 !important;
+    }
+
+    .failed-accordion {
+      border-color: #fecaca !important;
+    }
+  </style>
 
 </head>
 
@@ -75,7 +362,38 @@
     </div>
 
   </div>
-<div id='footer' class="mt-auto"></div>
+
+
+  <div id="uploadOverlay">
+    <div class="upload-overlay-card">
+
+      <div class="upload-animation">
+        <i class="bi bi-cloud-arrow-up-fill"></i>
+      </div>
+
+      <h4>Uploading Payslips</h4>
+
+      <p id="uploadProgressText">
+        Preparing upload...
+      </p>
+
+      <div class="upload-progress-bar">
+        <div id="uploadProgressFill"></div>
+      </div>
+
+      <div id="uploadProgressCount">
+        Completed: 0 / 0
+      </div>
+
+      <p class="upload-wait-text">
+        Please wait. Do not close this page.
+      </p>
+
+    </div>
+  </div>
+
+
+  <div id='footer' class="mt-auto"></div>
 
   <!-- jquery -->
   <script type="text/javascript" src="//code.jquery.com/jquery-1.11.0.min.js"></script>
@@ -94,7 +412,7 @@
   <script src="https://kit.fontawesome.com/86b62f3d3e.js" crossorigin="anonymous"></script>
 
   <!-- Sweet alert -->
-  <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
   <script src="js/printThis.js" type="module"></script>
   <!-- external js -->

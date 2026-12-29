@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
+    <!-- bootsttrap icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.3.0/font/bootstrap-icons.css">
+    <title>Document</title>
+
+    <!-- external css -->
+    <link rel="stylesheet" type="text/css" href="style.css">
+
+    <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/smoothness/jquery-ui.css">
+
+
+    <style>
+
+    </style>
+
+
+</head>
+
+<body>
+    <section>
+
+    </section>
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="myToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header ">
+                <strong class="me-auto toast-title">Toast Title</strong>
+                <small class="text-muted">Just now</small>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body toast-description">
+                Hello, this is a Bootstrap toast message!
+            </div>
+        </div>
+    </div>
+    <section id="menu_bar"></section>
+    <div class="container-fluid " style="height: 100%; overflow-y: auto;">
+        <!-- top bar -->
+
+
+
+
+
+
+
+
+
+        <div class="page-wrapper  mt-5 mt-md-0">
+
+            <!-- Bank Details Card -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center py-2">
+                    <div>
+                        <h6 class="mb-0 fw-semibold">
+                            <i class="fa-solid fa-building-columns me-2 text-primary"></i>
+                            Bank Details
+                        </h6>
+                        <small class="text-muted">Manage your bank account information</small>
+                    </div>
+
+                    <button class="btn btn-primary btn-sm px-3" id="addBankBtn" type="button">
+                        <i class="fa-solid fa-plus me-1"></i> Add Bank
+                    </button>
+                </div>
+
+                <div class="card-body p-2">
+                    <div class="mb-3 d-flex justify-content-end">
+                        <input type="text" class="form-control form-control-sm w-auto" id="searchBankInput" placeholder="Search...">
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered table-hover align-middle mb-0 small">
+                            <thead class="table-light">
+                                <tr>
+                                    <th width="45" class="text-center">#</th>
+                                    <th>Account Holder Name</th>
+                                    <th>Bank Name</th>
+                                    <th>Account Number</th>
+                                    <th>IFSC Code</th>
+                                    <th>Status</th>
+                                    <th width="100" class="text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bank_details_tbody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+
+
+
+    <!-- Bank Details Modal -->
+    <div class="modal fade" id="bankFormModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+        aria-labelledby="bankFormModalLabel" aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow">
+
+                <div class="modal-header py-2 bg-light">
+                    <div>
+                        <h6 class="modal-title fw-semibold mb-0" id="bankFormModalLabel">
+                            <i class="fa-solid fa-building-columns text-primary me-2"></i>
+                            Add Bank Details
+                        </h6>
+                        <small class="text-muted">Enter the bank account information below</small>
+                    </div>
+
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body p-3">
+                    <form id="bankForm">
+
+                        <div class="row g-3">
+
+                            <input type="hidden" id="emp_id" name="emp_id" value="">
+                            <input type="hidden" id="bank_id" name="bank_id">
+
+                            <div class="col-md-6">
+                                <label for="bankName" class="form-label small fw-semibold">
+                                    Bank Name <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control form-control-sm" id="bankName" name="bankName"
+                                    placeholder="Enter bank name" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="bankReferenceName" class="form-label small fw-semibold">
+                                    Bank Reference Name <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control form-control-sm" id="bankReferenceName"
+                                    name="bankReferenceName" placeholder="Enter reference name" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="branchName" class="form-label small fw-semibold">
+                                    Branch Name <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control form-control-sm" id="branchName"
+                                    name="branchName" placeholder="Enter branch name" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="accountNumber" class="form-label small fw-semibold">
+                                    Account Number <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control form-control-sm" id="accountNumber"
+                                    name="accountNumber" placeholder="Enter account number" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="ifscCode" class="form-label small fw-semibold">
+                                    IFSC Code <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control form-control-sm text-uppercase" id="ifscCode"
+                                    name="ifscCode" placeholder="e.g. SBIN0001234" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="accountHolderName" class="form-label small fw-semibold">
+                                    Account Holder Name <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control form-control-sm" id="accountHolderName"
+                                    name="accountHolderName" placeholder="Enter account holder name" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="branchAddress" class="form-label small fw-semibold">
+                                    Branch Address
+                                </label>
+                                <input type="text" class="form-control form-control-sm" id="branchAddress"
+                                    name="branchAddress" placeholder="Enter branch address (optional)">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="upiId" class="form-label small fw-semibold">
+                                    UPI ID
+                                </label>
+                                <input type="text" class="form-control form-control-sm" id="upiId" name="upiId"
+                                    placeholder="e.g. name@bank (optional)">
+                            </div>
+
+                            <!-- QR Code Section -->
+                            <div class="col-12">
+                                <div class="border rounded p-3 bg-light">
+                                    <div class="row align-items-center g-3">
+
+                                        <div class="col-md-7">
+                                            <label for="qrCode" class="form-label small fw-semibold">
+                                                <i class="fa-solid fa-qrcode me-1 text-primary"></i>
+                                                Bank QR Code
+                                            </label>
+                                            <input type="file" class="form-control form-control-sm" id="qrCode"
+                                                name="qrCode" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+
+                                            <small class="text-muted">
+                                                Optional. Supported formats: JPG, JPEG, PNG.
+                                            </small>
+                                        </div>
+
+                                        <div class="col-md-5 text-center">
+                                            <img src="" alt="QR Code Preview" id="qrCodePreview"
+                                                class="img-thumbnail d-none"
+                                                style="max-width: 110px; max-height: 110px; object-fit: contain;">
+
+                                            <div id="qrCodePlaceholder" class="text-muted small">
+                                                <i class="fa-solid fa-image fa-2x d-block mb-1"></i>
+                                                QR preview
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <select class="form-select form-select-sm" id="status" name="status">
+                                    <option selected value="Active">Active</option>
+                                    <option value="Inactive">Inactive</option>
+                                </select>
+                            </div>
+
+                        </div>
+                    </form>
+                </div>
+
+
+                <div class="modal-footer py-2 bg-light">
+                    <button type="button" class="btn btn-light btn-sm border" data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="btn btn-primary btn-sm px-4" id="saveBankBtn" form="bankForm">
+                        <i class="fa-solid fa-floppy-disk me-1"></i> Save
+                    </button>
+
+                    <button type="submit" class="btn btn-warning btn-sm px-4" id="updateBankBtn" form="bankForm"
+                        style="display:none;">
+                        <i class="fa-solid fa-pen-to-square me-1"></i> Update
+                    </button>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+
+
+
+    <div id='footer' class="mt-auto"></div>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- jQuery UI -->
+    <script src="https://code.jquery.com/ui/1.13.1/jquery-ui.min.js"></script>
+
+    <!-- jQuery UI CSS -->
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.1/themes/base/jquery-ui.css">
+
+    <!-- bootstrap include -->
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"
+        integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js"
+        integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V"
+        crossorigin="anonymous"></script>
+
+    <!-- font awesome -->
+    <script src="https://kit.fontawesome.com/86b62f3d3e.js" crossorigin="anonymous"></script>
+
+    <!-- Sweet alert -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+
+    <!-- external js -->
+    <script src="js/bank.js" type="module"></script>
+    <script src="js/menu.js" type="module"></script>
+    <!-- <script src="js/get_all_id.js" type="module"></script> -->
+
+</body>
+
+</html>

@@ -54,6 +54,8 @@ $term  = "%" .  $term ."%";
 
     customer.cus_name,
     customer.cus_phone,
+    customer.cus_address,
+    customer.cus_gst,
     customer_id as cus_id
 FROM
     (

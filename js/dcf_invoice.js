@@ -52,19 +52,67 @@ $(document).ready(function () {
     document.getElementById("dcf_report").scrollIntoView({
       behavior: "smooth"
     });
+    $("#price_list_btn").val($(this).val());
     get_dcf_details($(this).val())
   })
   $('#dcf_list_mobile_view').on('click', 'button', function () {
     document.getElementById("dcf_report").scrollIntoView({
       behavior: "smooth"
     });
+    $("#price_list_btn").val($(this).val());
     get_dcf_details($(this).val())
   })
 
+  $('#price_list_btn').on('click', function () {
+    var dcf_id = $(this).val();
+    if (dcf_id) {
+      get_dcf_sub_type_price(dcf_id);
+      document.getElementById("dcf_report").scrollIntoView({
+        behavior: "smooth"
+      });
+    }
+  });
 
   $('#print_button').on('click', function () {
     print()
 
+  });
+
+
+
+  $("#dcf_report").on("dblclick", ".sales_order_price_list", function () {
+
+    var subtype_ids = $(this).data("subtype_ids");
+    var customer_id = $(this).data("customer_id");
+
+    // Convert subtype IDs to array if they are comma-separated
+    if (typeof subtype_ids === "string") {
+      subtype_ids = subtype_ids
+        .replace(/[()]/g, "")
+        .split(",")
+        .map(function (id) {
+          return parseInt(id.trim(), 10);
+        })
+        .filter(function (id) {
+          return !isNaN(id);
+        });
+    }
+
+    console.log("Subtype IDs:", subtype_ids);
+    console.log("Customer ID:", customer_id);
+
+    if (!subtype_ids || subtype_ids.length === 0 || !customer_id) {
+      salert("Warning", "Invalid subtype IDs or customer ID", "warning");
+      return;
+    }
+
+    get_price_list(subtype_ids, customer_id);
+  });
+
+
+  // Close card
+  $("#closePriceListCard").on("click", function () {
+    $("#priceListCard").hide();
   });
 
   $('#approve_button').on('click', function () {
@@ -128,8 +176,233 @@ function submit_dcf_invoice() {
 
 
 
+// Format currency
+function formatPrice(value) {
+
+  value = parseFloat(value);
+
+  if (isNaN(value)) {
+    value = 0;
+  }
+
+  return "₹" + value.toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
 
 
+// Escape HTML
+function escapePriceHTML(value) {
+
+  return $("<div>")
+    .text(value == null ? "-" : String(value))
+    .html();
+}
+
+
+// Fetch price list
+function get_price_list(subtype_ids, customer_id) {
+
+  $("#priceListCard").show();
+
+  $("#priceCardLoading").show();
+  $("#priceCardContent").hide();
+  $("#priceCardError").hide();
+
+  $("#priceSubtypeList").html("");
+
+  $.ajax({
+
+    url: "php/get_price_list.php",
+
+    type: "POST",
+
+    dataType: "json",
+
+    data: {
+      subtype_ids: subtype_ids.join(","),
+      cus_id: customer_id
+    },
+
+    success: function (response) {
+
+      $("#priceCardLoading").hide();
+
+      console.log("Price List Response:", response);
+
+      if (response.status !== "success") {
+
+        $("#priceCardError")
+          .text(response.message || "Unable to fetch price list")
+          .show();
+
+        return;
+      }
+
+      var price_list = response.price_list || [];
+
+      if (price_list.length === 0) {
+
+        $("#priceCardError")
+          .text("No price details found for the selected subtypes.")
+          .show();
+
+        return;
+      }
+
+      $("#priceCardContent").show();
+
+      $("#priceCardSubtitle").text(
+        response.customer.cus_name
+      );
+
+      render_price_list(price_list);
+    },
+
+    error: function (xhr) {
+
+      $("#priceCardLoading").hide();
+
+      console.error(xhr.responseText);
+
+      $("#priceCardError")
+        .text("Failed to load price details. Please try again.")
+        .show();
+    }
+  });
+}
+
+
+// Render price list
+function render_price_list(price_list) {
+
+  /*
+   * Common product / model / type details
+   *
+   * These fields need to be supplied by the PHP API.
+   */
+
+  var first = price_list[0];
+
+  $("#priceProductName").text(
+    first.product_name || "-"
+  );
+
+  $("#priceModelName").text(
+    first.model_name || "-"
+  );
+
+  $("#priceTypeName").text(
+    first.type_name || "-"
+  );
+
+  var common = first.subgroup_price_details || {};
+
+  $("#priceCommonMRP").text(
+    "MRP: " + formatPrice(common.mrp)
+  );
+
+  $("#priceCommonMin").text(
+    "Min: " + formatPrice(common.min_price)
+  );
+
+  $("#priceCommonMax").text(
+    "Max: " + formatPrice(common.max_price)
+  );
+
+  $("#priceSubtypeCount").text(price_list.length);
+
+
+  var html = "";
+
+  price_list.forEach(function (item) {
+
+    var subtype_name = escapePriceHTML(
+      item.subtype_name
+    );
+
+    var is_reduce = parseInt(item.is_reduce, 10);
+
+    var subtype_price_details =
+      item.subgroup_subtype_price_details || {};
+
+    var price = subtype_price_details.price;
+
+    // Use the subgroup price if available;
+    // otherwise use the original subtype price.
+    if (price === null || price === undefined || price === "") {
+      price = item.main_price;
+    }
+
+    var discount = subtype_price_details.discount;
+
+    if (discount === null || discount === undefined || discount === "") {
+      discount = item.main_discount;
+    }
+
+    var price_html = "";
+
+    if (is_reduce === 0) {
+
+      price_html =
+        '<span class="badge price-badge-increase">' +
+        '+ ' + formatPrice(price) +
+        '</span>';
+
+    } else if (is_reduce === 1) {
+
+      price_html =
+        '<span class="badge price-badge-reduce">' +
+        '- ' + formatPrice(price) +
+        '</span>';
+
+    } else {
+
+      price_html =
+        '<span class="badge bg-secondary">' +
+        formatPrice(price) +
+        '</span>';
+    }
+
+
+    // Discount badge
+    var discount_html = "";
+
+    if (discount !== null &&
+      discount !== undefined &&
+      discount !== "" &&
+      parseFloat(discount) > 0) {
+
+      discount_html =
+        '<span class="badge price-badge-discount">' +
+        '<i class="bi bi-tag-fill"></i> ' +
+        'Discount: ' + escapePriceHTML(discount) + '%' +
+        '</span>';
+    }
+
+
+    html +=
+      '<div class="price-subtype-item">' +
+
+      '<div class="price-subtype-name">' +
+      subtype_name +
+      '</div>' +
+
+      '<div class="price-subtype-badges">' +
+
+      price_html +
+
+      discount_html +
+
+      '</div>' +
+
+      '</div>';
+  });
+
+
+  $("#priceSubtypeList").html(html);
+}
 
 
 function get_dcf_details(dcf_id) {
@@ -196,63 +469,151 @@ function get_dcf_details(dcf_id) {
 }
 
 
-function get_dcf() {
+// function get_dcf() {
 
+
+//   $.ajax({
+//     url: "php/get_dcf.php",
+//     type: "get", //send it through get method
+//     data: {
+//       sts: "invoice",
+
+//     },
+//     success: function (response) {
+
+//       console.log(response);
+//       $('#dcf_list').empty();
+//       $('#dcf_list_mobile_view').empty();
+//       $('#dcf_report').empty();
+//       if (response.trim() != "error") {
+
+//         if (response.trim() != "0 result") {
+
+//           var obj = JSON.parse(response);
+//           var count = 0
+
+//           obj.sort(function(a, b){
+//             return parseInt(b.dcf_id) - (a.dcf_id);
+//           })
+
+
+//           obj.forEach(function (obj) {
+//             count = count + 1;
+//             $('#dcf_list').append("<tr><td>" + count + "</td><td>" + obj.dcf_id + "</td><td>" + obj.order_no + "</td><td>" + obj.dated + "</td><td>" + obj.emp_name + "</td><td>" + obj.consignee + "</td><td> <button class='btn btn-sm btn-primary' value='" + obj.dcf_id + "'>View</button></td></tr>")
+
+//             $('#dcf_list_mobile_view').append("<li class='list-group-item d-md-none'> <div class='d-block justify-content-between align-items-center'> <div> <p><strong>DCF ID:</strong> " + obj.dcf_id + "<strong>Sale order/no:</strong> " + obj.order_no + "</p><br><strong>Date:</strong> " + obj.dated + "<br><strong>Employee:</strong> " + obj.emp_name + "<br><strong>Consignee:</strong> " + obj.consignee + "</div> <button class='btn btn-sm btn-primary mt-2 p-1 float-end' value='" + obj.dcf_id + "' style='font-size:10px'>View</button> </div> </li>");
+//           });
+
+//           get_dcf_details($('#dcf_list tr:first').find("button").val() || $("#dcf_list_mobile_view li:first").find("button").val())
+
+//         }
+//         else {
+//           // $("#@id@") .append("<td colspan='5' scope='col'>No Data</td>");
+
+//         }
+//       }
+
+
+
+
+
+//     },
+//     error: function (xhr) {
+//       //Do Something to handle error
+//     }
+//   });
+
+
+
+
+// }
+
+function get_dcf() {
 
   $.ajax({
     url: "php/get_dcf.php",
-    type: "get", //send it through get method
+    type: "GET",
     data: {
-      sts: "invoice",
-
+      sts: "invoice"
     },
+    dataType: "json",
+
+
     success: function (response) {
 
       console.log(response);
+
       $('#dcf_list').empty();
       $('#dcf_list_mobile_view').empty();
-      $('#dcf_report').empty();
-      if (response.trim() != "error") {
 
-        if (response.trim() != "0 result") {
+      if (Array.isArray(response) && response.length > 0) {
 
-          var obj = JSON.parse(response);
-          var count = 0
+        var count = 0;
 
-          obj.sort(function(a, b){
-            return parseInt(b.dcf_id) - (a.dcf_id);
-          })
+        response.sort(function (a, b) {
+          return parseInt(b.dcf_id) - parseInt(a.dcf_id);
+        });
 
+        response.forEach(function (item) {
 
-          obj.forEach(function (obj) {
-            count = count + 1;
-            $('#dcf_list').append("<tr><td>" + count + "</td><td>" + obj.dcf_id + "</td><td>" + obj.order_no + "</td><td>" + obj.dated + "</td><td>" + obj.emp_name + "</td><td>" + obj.consignee + "</td><td> <button class='btn btn-sm btn-primary' value='" + obj.dcf_id + "'>View</button></td></tr>")
+          count++;
 
-            $('#dcf_list_mobile_view').append("<li class='list-group-item d-md-none'> <div class='d-block justify-content-between align-items-center'> <div> <p><strong>DCF ID:</strong> " + obj.dcf_id + "<strong>Sale order/no:</strong> " + obj.order_no + "</p><br><strong>Date:</strong> " + obj.dated + "<br><strong>Employee:</strong> " + obj.emp_name + "<br><strong>Consignee:</strong> " + obj.consignee + "</div> <button class='btn btn-sm btn-primary mt-2 p-1 float-end' value='" + obj.dcf_id + "' style='font-size:10px'>View</button> </div> </li>");
-          });
+          let quotationIds = item.quotation_ids || '-';
+          let quotationNos = item.quotation_no || '-';
 
-          get_dcf_details($('#dcf_list tr:first').find("button").val() || $("#dcf_list_mobile_view li:first").find("button").val())
+          $('#dcf_list').append(`
+                <tr>
+                    <td>${count}</td>
+                    <td>
+                      ${item.dcf_id}
+                    </td>
+                    <td>${item.order_no || '-'}<br>
+                         ${quotationNos != '-' ? `<strong>Quotation No:</strong> ${quotationNos}<br>` : ''}</td>
+                    <td>${item.dated}</td>
+                    <td>${item.emp_name}</td>
+                    <td>${item.consignee}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" value="${item.dcf_id}">
+                            View
+                        </button>
+                    </td>
+                </tr>
+            `);
 
-        }
-        else {
-          // $("#@id@") .append("<td colspan='5' scope='col'>No Data</td>");
+          $('#dcf_list_mobile_view').append(`
+                <li class="list-group-item d-md-none">
+                    <strong>DCF ID:</strong> ${item.dcf_id}<br>
+                    <strong>Sales Order No:</strong> ${item.order_no || '-'}<br>
+                    ${quotationNos != '-' ? `<strong>Quotation No:</strong> ${quotationNos}<br>` : ''}
+                    <strong>Date:</strong> ${item.dated}<br>
+                    <strong>Employee:</strong> ${item.emp_name}<br>
+                    <strong>Consignee:</strong> ${item.consignee}<br>
+                    <button class="btn btn-sm btn-primary mt-2"
+                        value="${item.dcf_id}">
+                        View
+                    </button>
+                </li>
+            `);
 
-        }
+        });
+
+        get_dcf_details(
+          $('#dcf_list tr:first').find('button').val()
+        );
+
+      } else {
+
+        $('#dcf_list').append(
+          "<tr><td colspan='7' class='text-center'>No Data</td></tr>"
+        );
+
       }
-
-
-
-
-
     },
+
     error: function (xhr) {
-      //Do Something to handle error
+      console.error("AJAX Error:", xhr.responseText);
     }
   });
-
-
-
-
 }
 
 

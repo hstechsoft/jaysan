@@ -167,7 +167,7 @@ $(document).ready(function () {
         }
     })
 
-    
+
     $('#godown').on('input', function () {
 
         $(this).removeData("godown_id");
@@ -981,6 +981,379 @@ $(document).ready(function () {
         }
 
     });
+
+    // price details modal handling
+
+    $("#priceModal").on("show.bs.modal", function () {
+        let now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+
+        $("#valid_from").val(now.toISOString().slice(0, 16));
+    });
+
+    $("#resetPriceBtn").on("click", function () {
+        resetPriceForm();
+    });
+
+    $("#price_details_btn").on("click", function () {
+        var part_id = $(this).val();
+        var part_name = $(this).data("part_name");
+        if (!part_id) {
+            salert("Info", "Part ID missing or invalid.", "info");
+            return;
+        }
+
+        $("#priceModal").modal("show");
+        $("#pricePartName").text(part_name);
+        get_price_details(part_id);
+
+    });
+
+    $("#priceHistoryBody").on("click", ".edit_price_btn", function () {
+
+        var price_id = $(this).val();
+
+        $("#price_id").val(price_id);
+
+        var row = $(this).closest("tr");
+
+        // Convert MySQL DATETIME to datetime-local
+        function formatDateTimeLocal(value) {
+            if (!value || value === '-') {
+                return '';
+            }
+
+            return value.trim().replace(" ", "T").substring(0, 16);
+        }
+
+        // Populate form fields
+        $("#valid_from").val(
+            formatDateTimeLocal(row.find("td:nth-child(2)").text())
+        );
+
+        $("#valid_to").val(
+            formatDateTimeLocal(row.find("td:nth-child(3)").text())
+        );
+
+        $("#purchase_price").val(
+            row.find("td:nth-child(4)").text().trim() === '-'
+                ? ''
+                : row.find("td:nth-child(4)").text().trim()
+        );
+
+        $("#selling_price").val(
+            row.find("td:nth-child(5)").text().trim() === '-'
+                ? ''
+                : row.find("td:nth-child(5)").text().trim()
+        );
+
+        $("#mrp_price").val(
+            row.find("td:nth-child(6)").text().trim() === '-'
+                ? ''
+                : row.find("td:nth-child(6)").text().trim()
+        );
+
+        $("#savePriceBtn")
+            .html('<i class="bi bi-pencil-square me-1"></i> Update Price')
+            .removeClass("btn-primary")
+            .addClass("btn-warning");
+
+    });
+
+    $("#priceForm").on("submit", function (e) {
+        e.preventDefault();
+
+        var formData = new FormData(this);
+        var part_id = $("#price_details_btn").val();
+        var price_id = $("#price_id").val();
+        if (!part_id) {
+            salert("Info", "Part ID missing or invalid.", "info");
+            return;
+        }
+
+        if (!$("#valid_from").val()) {
+            salert("Info", "Valid From date is required.", "info");
+            return;
+        }
+        if (($("#purchase_price").val() === "" || $("#purchase_price").val() === undefined || $("#purchase_price").val() === null) && ($("#selling_price").val() === "" || $("#selling_price").val() === undefined || $("#selling_price").val() === null) && ($("#mrp_price").val() === "" || $("#mrp_price").val() === undefined || $("#mrp_price").val() === null)) {
+            salert("Info", "At least one price (Purchase, Selling, or MRP) is required.", "info");
+            return;
+        }
+
+        formData.append("part_id", part_id);
+        formData.append("price_id", price_id);
+        formData.append("emp_id", current_user_id);
+        formData.append("valid_from", $("#valid_from").val());
+        formData.append("valid_to", $("#valid_to").val());
+        formData.append("purchase_price", $("#purchase_price").val());
+        formData.append("selling_price", $("#selling_price").val());
+        formData.append("mrp_price", $("#mrp_price").val());
+
+        if (!price_id) {
+            insert_price_details(formData);
+        } else {
+            update_price_details(formData);
+        }
+    });
+
+    $("#discount_details_btn").on("click", function () {
+        var part_id = $(this).val();
+        var part_name = $(this).data("part_name");
+        if (!part_id) {
+            salert("Info", "Part ID missing or invalid.", "info");
+            return;
+        }
+
+        $("#discount_details_modal").modal("show");
+        $("#discount_details_modal .modal-title").text(part_name);
+        // get_discount_details(part_id);
+    });
+
+    // Part Category Button Click Handler
+    $("#partCategoryBtn").on("click", function () {
+        $("#categoryModal").modal("show");
+        get_part_category_list();
+        get_part_category_select1();
+    });
+
+    $("#cancelCategoryBtn").on("click", function () {
+        resetCategoryForm();
+    });
+
+    $("#categoryTableBody").on("click", ".edit_category_btn", function () {
+
+        var categoryId = $(this).val();
+        var row = $(this).closest("tr");
+
+        var categoryName = row.find("td:eq(1)").text().trim();
+        var categoryDescription = row.find("td:eq(2)").text().trim();
+        var categoryStatus = row.find("td:eq(3)").text().trim();
+        var categoryPrimary = $(this).data("primary");
+        var categoryUnderCategory = $(this).data("under-category");
+
+        $("#categoryId").val(categoryId);
+        $("#categoryName").val(categoryName);
+        $("#category_description").val(
+            categoryDescription === "-" ? "" : categoryDescription
+        );
+        $("#categoryStatus").val(categoryStatus);
+        $("#isprimary").val(categoryPrimary);
+        if (categoryPrimary === 1 || categoryPrimary === "") {
+            $("#underCategory").prop("disabled", true);
+        } else {
+            $("#underCategory").prop("disabled", false);
+        }
+        $("#underCategory").val(categoryUnderCategory);
+
+        $("#saveCategoryBtn").html(`
+        <i class="bi bi-check2-circle me-1"></i>
+        Update Category
+    `).removeClass("btn-primary").addClass("btn-warning");
+
+        $("#categoryModal").modal("show");
+    });
+
+    $("#isprimary").on("change", function () {
+        if ($(this).val() === "1" || $(this).val() === "") {
+            $("#underCategory").prop("disabled", true).val("");
+        } else {
+            $("#underCategory").prop("disabled", false);
+        }
+    });
+
+    $("#categoryForm").on("submit", function (e) {
+        e.preventDefault();
+        var formData = new FormData(this);
+        formData.append("emp_id", current_user_id);
+        if (!$("#categoryName").val()) {
+            salert("Info", "Category Name is required.", "info");
+            return;
+        }
+        if($("#isprimary").val() === "") {
+            salert("Info", "Primary selection is required.", "info");
+            return;
+        }
+        if ($("#isprimary").val() === "0" && $("#underCategory").val() === "") {
+            salert("Info", "Under Category is required.", "info");
+            return;
+        }
+        if ($("#categoryId").val()) {
+            update_category(formData);
+        } else {
+            insert_category(formData);
+        }
+    });
+
+    // Part Category Discount Button Click Handler
+    $("#partCategoryDiscountBtn").on("click", function () {
+
+        $("#categoryDiscountModal").modal("show");
+
+        get_part_category_select();
+
+        get_customer_group_master();
+
+        resetCategoryDiscountForm();
+
+        get_part_category_discounts();
+
+    });
+
+
+    $("#cancelCategoryDiscountBtn").on("click", function () {
+
+        resetCategoryDiscountForm();
+
+    });
+
+    $("#partCategorySelect").on("change", function () {
+        
+        get_part_category_discounts($(this).val());
+        get_customer_group_master();
+    });
+    /* Save Category Discount */
+
+    $("#saveCategoryDiscountBtn").on("click", function () {
+
+        var category_id = $("#partCategorySelect").val();
+
+        var valid_from_date = $("#valid_from_date").val();
+
+        var valid_to_date = $("#valid_to_date").val();
+
+        var category_discount_id = $("#categoryDiscountId").val();
+
+        if (!category_id) {
+
+            salert("Info", "Please select a part category.", "info");
+            return;
+
+        }
+
+        if (!valid_from_date) {
+
+            salert("Info", "Valid From Date is required.", "info");
+            return;
+
+        }
+
+        // if (!valid_to_date) {
+
+        //     salert("Info", "Valid To Date is required.", "info");
+        //     return;
+
+        // }
+
+        // if (valid_from_date >= valid_to_date) {
+
+        //     salert("Info", "Valid To Date must be greater than Valid From Date.", "info");
+        //     return;
+
+        // }
+
+        var discount_array = [];
+
+        $("#cus_type_fields input").each(function () {
+
+            var cus_grp_mstr_id = $(this).data("group-id");
+
+            var discount = $(this).val();
+
+            if (discount === "" || discount === null) {
+                discount = 0;
+            }
+
+            discount = parseFloat(discount);
+
+            if (isNaN(discount) || discount < 0 || discount > 100) {
+
+                salert("Info", "Discount must be between 0 and 100.", "info");
+
+                discount_array = [];
+
+                return false;
+
+            }
+
+            discount_array.push({
+
+                cus_grp_mstr_id: cus_grp_mstr_id,
+
+                discount: discount
+
+            });
+
+        });
+
+        if (discount_array.length === 0) {
+
+            salert("Info", "Please enter customer group discounts.", "info");
+            return;
+
+        }
+
+        var formData = new FormData();
+
+        formData.append("emp_id", current_user_id);
+
+        formData.append("part_category_id", category_id);
+
+        formData.append("discount_id", category_discount_id);
+
+        formData.append("valid_from_date", valid_from_date);
+
+        formData.append("valid_to_date", valid_to_date);
+
+        formData.append("discount_array", JSON.stringify(discount_array));
+
+        if (!category_discount_id) {
+
+            insert_part_category_discount(formData);
+
+        } else {
+
+            update_part_category_discount(formData);
+
+        }
+
+    });
+
+    /* Edit Category Discount */
+    $("#category_discount_tbody").on("click", ".edit_category_discount_btn", function () {
+
+        var row = $(this).closest("tr");
+
+        var category_discount_id = $(this).val();
+
+        var category_id = row.data("category-id");
+
+        var group_id = row.data("group-id");
+
+        var discount = row.data("discount");
+
+        var valid_from_date = row.data("valid-from");
+
+        var valid_to_date = row.data("valid-to");
+
+        $("#categoryDiscountId").val(category_discount_id);
+
+        $("#partCategorySelect").val(category_id);
+
+        $("#valid_from_date").val(format_datetime_local(valid_from_date));
+
+        $("#valid_to_date").val(format_datetime_local(valid_to_date));
+
+        $("#saveCategoryDiscountBtn").html(`
+        <i class="bi bi-check2-circle me-1"></i>
+        Update Discount
+    `).removeClass("btn-primary").addClass("btn-warning");
+
+        $("#categoryDiscountModal").modal("show");
+
+        get_customer_group_master(group_id, discount);
+
+    });
+
 });
 
 
@@ -1273,6 +1646,7 @@ function get_parts_tbl(part_id) {
 
                         $("#edit_part_btn").val(obj.tally_part).data("part_id", obj.part_id);
                         $("#add_avialable_godown, #delete_part_btn").val(obj.part_id);
+                        $("#price_details_btn, #discount_details_btn").removeClass('d-none').val(obj.part_id).data('part_name', obj.part_name);
 
                         $("#part_name").val(obj.part_name ?? '').data('part_id', obj.part_id);
                         $("#part_no").val(obj.part_no ?? '');
@@ -1440,7 +1814,783 @@ function get_jaysan_final_product() {
 
 }
 
+// price details
 
+function resetPriceForm() {
+
+    $("#priceForm")[0].reset();
+
+    $("#price_id").val("");
+
+    let now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+
+    $("#valid_from").val(now.toISOString().slice(0, 16));
+
+    $("#savePriceBtn")
+        .html('<i class="bi bi-check2-circle me-1"></i> Save Price')
+        .removeClass("btn-warning")
+        .addClass("btn-primary");
+}
+
+function get_price_details(part_id) {
+    console.log(part_id);
+
+    $.ajax({
+        url: "php/get_price_details.php",
+        type: "post", //send it through post method
+        data: {
+            part_id: part_id
+        },
+        success: function (response) {
+            console.log(response);
+
+
+            if (response.status === 'success') {
+                var data = response.data;
+                // Handle the price details data here
+                console.log(data);
+                // You can update the UI with the price details here
+                $("#priceHistoryBody").empty();
+                var status = '';
+                data.forEach(function (item, index) {
+                    if (item.status == 'Expired') {
+                        status = `<span class="badge bg-danger">Expired</span>`;
+                    } else if (item.status == 'Active') {
+                        status = `<span class="badge bg-success">Active</span>`;
+                    } else if (item.status == 'Upcoming') {
+                        status = `<span class="badge bg-warning text-dark">Upcoming</span>`;
+                    } else {
+                        status = '-';
+                    }
+                    $("#priceHistoryBody").append(`<tr><td>${index + 1}</td><td>${item.valid_from_date}</td><td>${item.valid_to_date || '-'}</td><td>${item.purchase_price}</td><td>${item.selling_price || '-'}</td><td>${item.mrp_price || '-'}</td><td>${status}</td><td><button class="btn btn-sm btn-warning text-dark ${item.status == 'Expired' ? 'd-none' : ''} edit_price_btn" value="${item.price_id}" ><i class="fa fa-edit"></i></button></td></tr>`);
+                });
+            } else {
+                // salert('Error', response.message, 'error');
+                $("#priceHistoryBody").append(`<tr><td colspan="8" class="text-center">No price history available.</td></tr>`);
+            }
+        },
+        error: function (xhr) {
+            //Do Something to handle error
+        }
+    });
+
+}
+
+function insert_price_details(formData) {
+
+    $.ajax({
+        url: "php/insert_price_details.php",
+        type: "post", //send it through post method
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function (response) {
+            console.log(response);
+
+
+            if (response.status === 'success') {
+                salert('Success', "Price details inserted successfully.", 'success');
+                resetPriceForm();
+                get_price_details(formData.get('part_id'));
+            } else {
+                salert('Error', response.message, 'error');
+            }
+        },
+        error: function (xhr) {
+            //Do Something to handle error
+        }
+    });
+
+}
+
+function update_price_details(formData) {
+
+    $.ajax({
+        url: "php/update_price_details.php",
+        type: "post", //send it through post method
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function (response) {
+            console.log(response);
+
+            if (response.status === 'success') {
+                salert('Success', "Price details updated successfully.", 'success');
+                resetPriceForm();
+                get_price_details(formData.get('part_id'));
+            } else {
+                salert('Error', response.message, 'error');
+            }
+        },
+        error: function (xhr) {
+            //Do Something to handle error
+        }
+    });
+
+}
+
+// Part Category Management Functions
+
+function resetCategoryForm() {
+
+    $("#categoryForm")[0].reset();
+
+    $("#categoryId").val("");
+
+    $("#isprimary").val("");
+    $("#underCategory").val("").prop("disabled", true);
+
+    $("#saveCategoryBtn").html(`
+        <i class="bi bi-check2-circle me-1"></i>
+        Save Category
+    `).removeClass("btn-warning").addClass("btn-primary");
+}
+
+function get_part_category_select1() {
+
+    $.ajax({
+
+        url: "php/get_part_category_list.php",
+
+        type: "GET",
+
+        dataType: "json",
+
+        success: function (response) {
+
+            $("#underCategory").empty();
+
+            $("#underCategory").append(`
+                <option value="">
+                    Select Category
+                </option>
+            `);
+
+            if (response.status !== "success") {
+
+                $("#underCategory").html(`
+                    <option value="">
+                        Unable to retrieve categories.
+                    </option>
+                `);
+
+                return;
+
+            }
+
+            var data = response.data || [];
+
+            if (data.length === 0) {
+
+                $("#underCategory").html(`
+                    <option value="">
+                        No categories found.
+                    </option>
+                `);
+
+                return;
+
+            }
+
+            data.forEach(function (category) {
+
+                if (category.status !== "Active") {
+                    return;
+                }
+
+                $("#underCategory").append(`
+                    <option value="${category.id}">
+                        ${category.name}
+                    </option>
+                `);
+
+            });
+
+        },
+
+        error: function (xhr) {
+
+            console.error(xhr.responseText);
+
+            $("#underCategory").html(`
+                <option value="">
+                    Failed to load categories.
+                </option>
+            `);
+
+        }
+
+    });
+
+}
+
+function get_part_category_list() {
+
+    $.ajax({
+        url: "php/get_part_category_list.php",
+        type: "GET",
+        dataType: "json",
+
+        success: function (response) {
+
+            console.log(response);
+            
+            $("#categoryTableBody").empty();
+
+            if (response.status !== "success") {
+                $("#categoryTableBody").html(`
+                    <tr>
+                        <td colspan="5" class="text-center text-danger">
+                            ${response.message || "Unable to retrieve categories."}
+                        </td>
+                    </tr>
+                `);
+                return;
+            }
+
+            var data = response.data || [];
+
+            if (data.length === 0) {
+                $("#categoryTableBody").html(`
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-3">
+                            <i class="bi bi-inbox fs-4 d-block mb-1"></i>
+                            No categories found.
+                        </td>
+                    </tr>
+                `);
+                return;
+            }
+
+            data.forEach(function (category, index) {
+
+                var statusBadge = category.status === "Active"
+                    ? '<span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>'
+                    : '<span class="badge bg-secondary-subtle text-secondary border">Inactive</span>';
+
+                $("#categoryTableBody").append(`
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td class="fw-semibold">${category.name}</td>
+                        <td>${category.description || '-'}</td>
+                        <td>${statusBadge}</td>
+                        <td>
+                            <button type="button"
+                                    class="btn btn-sm btn-light border edit_category_btn"
+                                    value="${category.id}" 
+                                    data-primary="${category.primary_status}"
+                                    data-under-category="${category.under_category}"
+                                    title="Edit Category">
+                                <i class="bi bi-pencil-square text-primary"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `);
+            });
+        },
+
+        error: function (xhr) {
+            console.error(xhr.responseText);
+
+            $("#categoryTableBody").html(`
+                <tr>
+                    <td colspan="5" class="text-center text-danger">
+                        Failed to load categories.
+                    </td>
+                </tr>
+            `);
+        }
+    });
+}
+
+function insert_category(formData) {
+
+    $.ajax({
+        url: "php/insert_category.php",
+        type: "post", //send it through post method
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function (response) {
+            console.log(response);
+
+            if (response.status === 'success') {
+                salert('Success', "Category inserted successfully.", 'success');
+                resetCategoryForm();
+                get_part_category_list();
+            } else {
+                salert('Error', response.message, 'error');
+            }
+        },
+        error: function (xhr) {
+            //Do Something to handle error
+        }
+    });
+
+}
+
+function update_category(formData) {
+
+    $.ajax({
+        url: "php/update_category.php",
+        type: "post", //send it through post method
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function (response) {
+            console.log(response);
+
+            if (response.status === 'success') {
+                salert('Success', "Category updated successfully.", 'success');
+                $("#categoryForm")[0].reset();
+                $("#categoryId").val("");
+                resetCategoryForm();
+                get_part_category_list();
+            } else {
+                salert('Error', response.message, 'error');
+            }
+        },
+        error: function (xhr) {
+            //Do Something to handle error
+        }
+    });
+
+}
+
+// Part category discount functions
+
+/* Get Part Category Select */
+
+function get_part_category_select() {
+
+    $.ajax({
+
+        url: "php/get_part_category_list.php",
+
+        type: "GET",
+
+        dataType: "json",
+
+        success: function (response) {
+
+            $("#partCategorySelect").empty();
+
+            $("#partCategorySelect").append(`
+                <option value="">
+                    Select Part Category
+                </option>
+            `);
+
+            if (response.status !== "success") {
+
+                $("#partCategorySelect").html(`
+                    <option value="">
+                        Unable to retrieve categories.
+                    </option>
+                `);
+
+                return;
+
+            }
+
+            var data = response.data || [];
+
+            if (data.length === 0) {
+
+                $("#partCategorySelect").html(`
+                    <option value="">
+                        No categories found.
+                    </option>
+                `);
+
+                return;
+
+            }
+
+            data.forEach(function (category) {
+
+                if (category.status !== "Active") {
+                    return;
+                }
+
+                $("#partCategorySelect").append(`
+                    <option value="${category.id}">
+                        ${category.name}
+                    </option>
+                `);
+
+            });
+
+        },
+
+        error: function (xhr) {
+
+            console.error(xhr.responseText);
+
+            $("#partCategorySelect").html(`
+                <option value="">
+                    Failed to load categories.
+                </option>
+            `);
+
+        }
+
+    });
+
+}
+/* Get Customer Group Master */
+
+function get_customer_group_master(selected_group_id = null, selected_discount = 0) {
+
+    $.ajax({
+
+        url: "php/get_customer_group_master.php",
+
+        type: "GET",
+
+        dataType: "json",
+
+        success: function (response) {
+
+            $("#cus_type_fields").empty();
+
+            if (response.status !== "success") {
+                return;
+            }
+
+            var data = response.data || [];
+
+            if (data.length === 0) {
+                return;
+            }
+
+            // Edit: Display only selected customer group
+            // Add: Display all customer groups
+
+            if (selected_group_id !== null) {
+
+                data = data.filter(function (group) {
+
+                    return group.group_id == selected_group_id;
+
+                });
+
+            }
+
+            data.forEach(function (group) {
+
+                var discount_value = group.group_id == selected_group_id
+                    ? selected_discount
+                    : 0;
+
+                $("#cus_type_fields").append(`
+                    <div class="col-md-4 mb-2">
+
+                        <label class="form-label"
+                            for="group_discount_${group.group_id}">
+
+                            ${group.group_name} Discount (%)
+
+                        </label>
+
+                        <input
+                            class="form-control form-control-sm"
+                            type="number"
+                            min="0"
+                            max="100"
+                            step="0.01"
+                            value="${discount_value}"
+                            data-group-id="${group.group_id}"
+                            id="group_discount_${group.group_id}"
+                            name="discount">
+
+                    </div>
+                `);
+
+            });
+
+        },
+
+        error: function (xhr) {
+
+            console.error(xhr.responseText);
+
+        }
+
+    });
+
+}
+/* Get Part Category Discounts */
+
+function get_part_category_discounts(category_id) {
+
+    $.ajax({
+
+        url: "php/get_part_category_discounts.php",
+
+        type: "GET",
+
+        data: {
+            part_category_id: category_id
+        },
+
+        dataType: "json",
+
+        success: function (response) {
+
+            console.log(response);
+            
+
+            if (response.status !== "success") {
+
+                $("#category_discount_tbody").html(`
+                    <tr>
+                        <td colspan="8" class="text-center text-danger">
+                            Failed to load category discounts.
+                        </td>
+                    </tr>
+                `);
+
+                return;
+
+            }
+
+            $("#category_discount_tbody").empty();
+
+            var data = response.data || [];
+
+            if (data.length === 0) {
+
+                $("#category_discount_tbody").html(`
+                    <tr>
+                        <td colspan="8" class="text-center text-muted">
+                            No category discounts available.
+                        </td>
+                    </tr>
+                `);
+
+                return;
+
+            }
+
+            var statusBadgeClass = {
+
+                "Active": "bg-success",
+
+                "Upcoming": "bg-warning text-dark",
+
+                "Expired": "bg-danger"
+
+            };
+
+            data.forEach(function (discount, index) {
+
+                $("#category_discount_tbody").append(`
+                    <tr
+                        data-discount-id="${discount.discount_id}"
+                        data-category-id="${discount.category_id || discount.part_category_id}"
+                        data-group-id="${discount.cus_grp_mstr_id}"
+                        data-discount="${discount.discount}"
+                        data-valid-from="${discount.valid_from_date}"
+                        data-valid-to="${discount.valid_to_date}">
+
+                        <th scope="row">
+                            ${index + 1}
+                        </th>
+
+                        <td>
+                            ${discount.part_category || discount.category_name || ""}
+                        </td>
+
+                        <td>
+                            ${discount.group_name || ""}
+                        </td>
+
+                        <td>
+                            ${discount.valid_from_date || ""}
+                        </td>
+
+                        <td>
+                            ${discount.valid_to_date || ""}
+                        </td>
+
+                        <td>
+                            ${discount.discount}%
+                        </td>
+
+                        <td>
+                            <span class="badge ${statusBadgeClass[discount.status] || 'bg-secondary'}">
+                                ${discount.status}
+                            </span>
+                        </td>
+
+                        <td>
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-warning text-dark edit_category_discount_btn ${discount.status === 'Expired' ? 'd-none' : ''}"
+                                value="${discount.discount_id}">
+
+                                <i class="bi bi-pencil-square"></i>
+                                Edit
+
+                            </button>
+                        </td>
+
+                    </tr>
+                `);
+
+            });
+
+        },
+
+        error: function (xhr) {
+
+            console.error(xhr.responseText);
+
+            $("#category_discount_tbody").html(`
+                <tr>
+                    <td colspan="8" class="text-center text-danger">
+                        Failed to load category discounts.
+                    </td>
+                </tr>
+            `);
+
+        }
+
+    });
+
+}
+
+/* Format DateTime for Input */
+
+function format_datetime_local(date_value) {
+
+    if (!date_value) {
+        return "";
+    }
+
+    return date_value.replace(" ", "T").substring(0, 16);
+
+}
+
+/* Insert Part Category Discount */
+
+function insert_part_category_discount(formData) {
+
+    $.ajax({
+
+        url: "php/insert_part_category_discount.php",
+
+        type: "POST",
+
+        data: formData,
+
+        processData: false,
+
+        contentType: false,
+
+        dataType: "json",
+
+        success: function (response) {
+
+            console.log(response);
+
+            if (response.status === "success") {
+
+                salert("Success", "Category discount inserted successfully.", "success");
+
+                get_part_category_discounts();
+
+                resetCategoryDiscountForm();
+
+            } else {
+
+                salert("Error", response.message || "Failed to insert category discount.", "error");
+
+            }
+
+        },
+
+        error: function (xhr) {
+
+            console.error(xhr.responseText);
+
+            salert("Error", "An error occurred while inserting category discount.", "error");
+
+        }
+
+    });
+
+}
+
+/* Update Part Category Discount */
+
+function update_part_category_discount(formData) {
+
+    $.ajax({
+
+        url: "php/update_part_category_discount.php",
+
+        type: "POST",
+
+        data: formData,
+
+        processData: false,
+
+        contentType: false,
+
+        dataType: "json",
+
+        success: function (response) {
+
+            console.log(response);
+
+            if (response.status === "success") {
+
+                salert("Success", "Category discount updated successfully.", "success");
+
+                get_part_category_discounts();
+
+                resetCategoryDiscountForm();
+
+            } else {
+
+                salert("Error", response.message || "Failed to update category discount.", "error");
+
+            }
+
+        },
+
+        error: function (xhr) {
+
+            console.error(xhr.responseText);
+
+            salert("Error", "An error occurred while updating category discount.", "error");
+
+        }
+
+    });
+
+}
+
+/* Reset Category Discount Form */
+
+function resetCategoryDiscountForm() {
+
+    $("#categoryDiscountForm")[0].reset();
+
+    $("#categoryDiscountId").val("");
+    get_part_category_discounts();
+    $("#cus_type_fields input").val(0);
+
+    $("#saveCategoryDiscountBtn").html(`
+        <i class="bi bi-check2-circle me-1"></i>
+        Save Discount
+    `).removeClass("btn-warning").addClass("btn-primary");
+    get_customer_group_master();
+
+}
 
 
 

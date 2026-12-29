@@ -22,6 +22,9 @@
     table tr {
       font-size: 13px;
     }
+    .form-select{
+      font-size: 13px;
+    }
   </style>
 
 
@@ -519,7 +522,6 @@
                     <th scope="col">#</th>
                     <th scope="col">Part Name</th>
                     <th scope="col">Req Qty</th>
-                    <th scope="col">Status</th>
                     <th scope="col">MRF IDs</th>
                     <th scope="col">Action</th>
 
@@ -543,6 +545,43 @@
       </div>
     </div>
 
+    <!--Status Update Modal -->
+    <div class="modal fade" id="mrf_status_modal" tabindex="-1" aria-labelledby="mrf_status_modalLabel"
+      aria-hidden="true">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="mrf_status_modalLabel">Update MRF Status</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+
+            <div class="table-responsive">
+
+              <table class="table caption-top table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>MRF No</th>
+                    <th>Date</th>
+                    <th width="200">MRF Qty</th>
+                    <th>Qty</th>
+                    <th>Mapped Qty details</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="mrf_status_tbody"></tbody>
+              </table>
+
+            </div>
+
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
 
   </div>
 

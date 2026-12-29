@@ -69,11 +69,26 @@ echo $result."<br><br>";
 
 //  echo $end_time;
 
+// $obj1 = json_decode($result);
+
+// echo $obj1->STATUS."<br><br>";
+// $obj = ($obj1->RESPONSE);
+// $obj = ($obj);
 $obj1 = json_decode($result);
 
-echo $obj1->STATUS."<br><br>";
-$obj = ($obj1->RESPONSE);
-$obj = ($obj);
+if (json_last_error() !== JSON_ERROR_NONE) {
+    die("Invalid JSON response from IndiaMART");
+}
+
+if (($obj1->STATUS ?? '') !== 'SUCCESS') {
+
+    echo "IndiaMART API Failed: " .
+         ($obj1->MESSAGE ?? 'Unknown error');
+
+    exit;
+}
+
+$obj = $obj1->RESPONSE ?? [];
 
 foreach ($obj as $k) {
  

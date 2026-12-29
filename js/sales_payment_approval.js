@@ -63,8 +63,9 @@ $(document).ready(function () {
   $("#payment_list").on("click", "button", function (event) {
     var btn_val = $(this).val()
     var oid = $(this).data("oid")
+    var qid = $(this).data("qid")
 
-     if ($(this).hasClass("download")) {
+    if ($(this).hasClass("download")) {
       return;
     }
 
@@ -96,6 +97,7 @@ $(document).ready(function () {
 
               utr_no: utr_no,
               oid: oid,
+              qid: qid,
               payment_id: btn_val
             },
             success: function (response) {
@@ -297,64 +299,293 @@ function get_order_details1(ass_id) {
 
 function get_jaysan_payment() {
 
-
   $.ajax({
     url: "php/get_jaysan_payment.php",
-    type: "get", //send it through get method
-    data: {
+    type: "GET",
+    dataType: "json",
 
-
-    },
     success: function (response) {
+
       console.log(response);
 
-      $('#payment_table').empty()
-      $('#payment_list').empty()
-      if (response.trim() != "error") {
+      $('#payment_table').empty();
+      $('#payment_list').empty();
 
-        if (response.trim() != "0 result") {
-
-          var obj = JSON.parse(response);
-          var count = 0
-
-
-          obj.forEach(function (obj) {
-            count = count + 1;
-            const formattedPayment = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(obj.amount);
-
-            $('#payment_table').append("  <tr class='small'><td>" + count + "</td><td>" + obj.cus_name + "</td><td>" + obj.emp_name + "</td><td>" + obj.order_no + "</td><td>" + obj.date_f + "</td><td>" + obj.ref_no + "</td><td contenteditable=\"true\">" + obj.utr_no + "</td><td> " + formattedPayment + "</td><td><button class='btn btn-success btn-sm' value='" + obj.payment_id + "'>" + 'ok' + "</button></td> </tr>")
-            var utr_no = ''
-            if (obj.utr_no != null)
-              utr_no = obj.utr_no
-
-
-
-            $('#payment_list').append(" <li class=' list-group-item m-0 p-0' style='overflow-x: hidden'> <table class='table table-bordered table-sm m-0 p-0'> <tbody style=''> <tr  class='small text-bg-light'> <td class = 'small'> <span class='me-2'><i class='fa fa-user' aria-hidden='true'></i></span>" + obj.cus_name + "</td> <td colspan='2' class='text-center small'> <span><i class='fa fa-phone me-2' aria-hidden='true'></i></span> " + obj.cus_phone + "</td> </tr> <tr> <td style='max-width: 120px;'class='small'><span><i class='fa fa-id-badge me-2' aria-hidden='true'></i></span>" + obj.emp_name + "</td> <td class='small' style='max-width: 120px;'>" + obj.order_no + "</td> <td class='small text-center'> " + obj.date_f + "</td> </tr> <tr> <td class='small text-bg-warning'> " + formattedPayment + "</td> <td class='small'> <span class='text-decoration-underline'> Ref :</span>" + obj.ref_no + " </td><td><button type ='button' value='" + obj.oid + "' class='btn btn-secondary btn-sm download border-0'><i class='fa fa-eye'></i></button></td> </tr><tr class='small'> <td colspan='3'> <div class='form-floating small'> <input value = '" + utr_no + "' type='text' class='form-control rounded-3 utr_no'  placeholder='' > <label for='utr_no_txt'>UTR No </label> </div> </td> </tr> <tr><td colspan='2' class='text-center'><input type='datetime-local' class='form-control form-control-sm' value = '" + obj.payment_date + "' placeholder='Date' ></td><td class = 'd-flex align-content-center justify-content-center'><button data-oid='" + obj.oid + "' value='" + obj.payment_id + "' class='p-1 btn btn-danger btn-sm decline'>Decline</button><button data-oid='" + obj.oid + "' value='" + obj.payment_id + "' class='p-1 btn btn-primary btn-sm'>Approve</button></td></tr> </tbody> </table> </li>")
-          });
-
-
-        }
-        else {
-          $("#payment_table").append("<tr class = 'small'><td colspan='10' scope='col'>No Data</td></tr>");
-          $("#payment_list").append("<tr class = 'small'><td colspan='10' scope='col'>No Data</td></tr>");
-
-        }
+      if (response.status !== "success") {
+        return;
       }
 
+      var count = 0;
 
+      // =====================================
+      // SALES ORDER PAYMENTS
+      // =====================================
 
+      renderPaymentList(
+        response.sales_order_payments || [],
+        "Machine Order"
+      );
 
+      // =====================================
+      // QUOTATION PAYMENTS
+      // =====================================
+
+      renderPaymentList(
+        response.quotation_payments || [],
+        "Quotation"
+      );
+
+      if (count === 0) {
+
+        $("#payment_table").append(`
+                    <tr class="small">
+                        <td colspan="10" class="text-center">No Data</td>
+                    </tr>
+                `);
+
+        $("#payment_list").append(`
+                    <li class="list-group-item text-center small">
+                        No Data
+                    </li>
+                `);
+
+      }
+
+      // =====================================
+      // RENDER PAYMENT FUNCTION
+      // =====================================
+
+      function renderPaymentList(payments, paymentType) {
+
+        payments.forEach(function (obj) {
+
+          count++;
+
+          var formattedPayment = new Intl.NumberFormat(
+            'en-IN',
+            {
+              style: 'currency',
+              currency: 'INR'
+            }
+          ).format(obj.amount);
+
+          var referenceId = paymentType === "Machine Order"
+            ? obj.oid
+            : obj.qid;
+
+          var referenceNo = paymentType === "Machine Order"
+            ? obj.order_no
+            : obj.quotation_no;
+
+          var utr_no = obj.utr_no || "";
+
+          var paymentDate = obj.payment_date
+            ? obj.payment_date.replace(" ", "T").slice(0, 16)
+            : "";
+
+          var typeBadge = paymentType === "Quotation"
+            ? `<span class="badge bg-info">Quotation</span>`
+            : `<span class="badge bg-secondary">Machine Order</span>`;
+
+          // =====================================
+          // DESKTOP TABLE
+          // =====================================
+
+          $('#payment_table').append(`
+                        <tr class="small" data-bank-id="${obj.bank_id || ''}">
+
+                            <td>${count}</td>
+
+                            <td>${obj.cus_name}</td>
+
+                            <td>${obj.emp_name}</td>
+
+                            <td>
+                                ${typeBadge}
+                                <br>
+                                ${referenceNo || ''}
+                            </td>
+
+                            <td>${obj.date_f || ''} <br> <strong>${obj.bank_reference_name || ''}</strong></td>
+
+                            <td>${obj.ref_no || ''}</td>
+
+                            <td contenteditable="true">
+                                ${utr_no}
+                            </td>
+
+                            <td>${formattedPayment}</td>
+
+                            <td>
+                                <button
+                                    type="button"
+                                    class="btn btn-success btn-sm approve_payment"
+                                    data-payment-id="${obj.payment_id}"
+                                    data-oid="${obj.oid || ''}"
+                                    data-qid="${obj.qid || ''}">
+                                    Approve
+                                </button>
+                            </td>
+
+                        </tr>
+                    `);
+
+          // =====================================
+          // MOBILE PAYMENT LIST
+          // =====================================
+
+          $('#payment_list').append(`
+                        <li class="list-group-item m-0 p-0"
+                            style="overflow-x:hidden">
+
+                            <table class="table table-bordered table-sm m-0">
+
+                                <tbody>
+
+                                    <tr class="small text-bg-light">
+
+                                        <td>
+                                            <i class="fa fa-user me-2"></i>
+                                            ${obj.cus_name}
+                                        </td>
+
+                                        <td colspan="2" class="text-center">
+                                            <i class="fa fa-phone me-2"></i>
+                                            ${obj.cus_phone || ''}
+                                        </td>
+
+                                    </tr>
+
+                                    <tr>
+
+                                        <td class="small">
+                                            <i class="fa fa-id-badge me-2"></i>
+                                            ${obj.emp_name}
+                                        </td>
+
+                                        <td class="small">
+                                            ${typeBadge}
+                                            <br>
+                                            ${referenceNo || ''}
+                                        </td>
+
+                                        <td class="small text-center">
+                                            ${obj.date_f || ''} 
+                                        </td>
+
+                                    </tr>
+
+                                    <tr>
+
+                                        <td class="small text-bg-warning">
+                                            ${formattedPayment}
+                                        </td>
+
+                                        <td class="small">
+                                            <strong class="text-primary">${obj.bank_reference_name || ''}</strong> <br>  Ref: ${obj.ref_no || ''}
+                                        </td>
+
+                                        <td class="text-center">
+
+                                            <button
+                                                type="button"
+                                                value="${referenceId}"
+                                                data-oid="${obj.oid || ''}"
+                                                data-qid="${obj.qid || ''}"
+                                                class="btn btn-secondary btn-sm download border-0">
+                                                <i class="fa fa-eye"></i>
+                                            </button>
+
+                                        </td>
+
+                                    </tr>
+
+                                    <tr class="small">
+
+                                        <td colspan="3">
+
+                                            <div class="form-floating small">
+
+                                                <input
+                                                    value="${utr_no}"
+                                                    type="text"
+                                                    class="form-control rounded-3 utr_no"
+                                                    placeholder="">
+
+                                                <label>UTR No</label>
+
+                                            </div>
+
+                                        </td>
+
+                                    </tr>
+
+                                    <tr>
+
+                                        <td colspan="2">
+
+                                            <input
+                                                type="datetime-local"
+                                                class="form-control form-control-sm payment_date"
+                                                value="${paymentDate}">
+
+                                        </td>
+
+                                        <td class="d-flex justify-content-center gap-1">
+
+                                            <button
+                                                type="button"
+                                                value="${obj.payment_id}"
+                                                data-oid="${obj.oid || ''}"
+                                                data-qid="${obj.qid || ''}"
+                                                class="btn btn-danger btn-sm decline">
+                                                Decline
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                value="${obj.payment_id}"
+                                                data-oid="${obj.oid || ''}"
+                                                data-qid="${obj.qid || ''}"
+                                                class="btn btn-primary btn-sm approve_payment">
+                                                Approve
+                                            </button>
+
+                                        </td>
+
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </li>
+                    `);
+
+        });
+
+      }
 
     },
+
     error: function (xhr) {
-      //Do Something to handle error
+
+      console.log(xhr.responseText);
+
+      $('#payment_table').html(`
+                <tr>
+                    <td colspan="10" class="text-center text-danger">
+                        Unable to load payment details.
+                    </td>
+                </tr>
+            `);
+
     }
+
   });
 
-
-
-
 }
+
 
 
 function update_jaysan_payment(btn_val, pay_date, pay_sts, utr_no) {

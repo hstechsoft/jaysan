@@ -66,8 +66,8 @@ if (!isset($conn) || !($conn instanceof mysqli)) {
     failRequest('Database connection $conn is not available. Check db_head.php.', 500);
 }
 
-$workOrderId = filter_input(INPUT_GET, 'work_order_id', FILTER_VALIDATE_INT);
-
+// $workOrderId = filter_input(INPUT_GET, 'work_order_id', FILTER_VALIDATE_INT);
+$workOrderId = 548;
 if (!$workOrderId || $workOrderId <= 0) {
     failRequest('Invalid work_order_id.');
 }

@@ -78,22 +78,216 @@
                 font-size: 50px;
             }
         }
+
         @media (max-width: 767px) {
             .dcf-watermark {
                 font-size: 30px;
             }
-            table{
+
+            table {
                 font-size: 12px;
                 padding: 4px;
             }
         }
+
         @media (max-width: 539px) {
             .dcf-watermark {
                 font-size: 25px;
             }
-            table{
+
+            table {
                 font-size: 9px;
                 padding: 1px;
+            }
+        }
+
+        /* price table styling */
+
+        .price-list-card {
+            position: fixed;
+            left: 20px;
+            bottom: 20px;
+
+            width: 480px;
+            max-width: calc(100vw - 30px);
+            max-height: 75vh;
+
+            background: #ffffff;
+            border: 1px solid #dee2e6;
+            border-radius: 14px;
+
+            box-shadow: 0 8px 35px rgba(0, 0, 0, 0.18);
+
+            z-index: 99999;
+
+            display: none;
+            overflow: hidden;
+        }
+
+        .price-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 15px 18px;
+
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .price-card-header h5 {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .price-card-header small {
+            color: #6c757d;
+        }
+
+        .price-card-close {
+            border: none;
+            background: transparent;
+
+            font-size: 28px;
+            line-height: 1;
+
+            color: #6c757d;
+            cursor: pointer;
+        }
+
+        .price-card-close:hover {
+            color: #dc3545;
+        }
+
+        #priceCardContent {
+            overflow-y: auto;
+            max-height: calc(75vh - 65px);
+        }
+
+        .price-card-common {
+            padding: 15px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .price-card-info {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+
+            padding: 5px 0;
+        }
+
+        .price-info-label {
+            color: #6c757d;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .price-info-value {
+            text-align: right;
+            font-size: 13px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .price-card-common-price {
+            margin-top: 10px;
+            padding: 12px;
+
+            background: #ffffff;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+        }
+
+        .price-common-amount {
+            font-size: 19px;
+            font-weight: 800;
+            color: #0d6efd;
+            margin-top: 5px;
+        }
+
+        .price-common-range {
+            display: flex;
+            justify-content: space-between;
+
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+
+        .price-card-subtype-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            padding: 12px 15px;
+
+            font-size: 14px;
+            font-weight: 700;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .price-subtype-item {
+            padding: 12px 15px;
+            border-bottom: 1px solid #f1f1f1;
+        }
+
+        .price-subtype-item:last-child {
+            border-bottom: none;
+        }
+
+        .price-subtype-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: #343a40;
+            margin-bottom: 8px;
+        }
+
+        .price-subtype-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .price-subtype-badges .badge {
+            font-size: 12px;
+            padding: 7px 9px;
+            border-radius: 6px;
+        }
+
+        .price-badge-increase {
+            background: #198754;
+            color: #ffffff;
+        }
+
+        .price-badge-reduce {
+            background: #fd7e14;
+            color: #ffffff;
+        }
+
+        .price-badge-discount {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .price-subtype-empty {
+            padding: 20px;
+            text-align: center;
+            color: #6c757d;
+        }
+
+        /* Responsive */
+        @media (max-width: 576px) {
+            .price-list-card {
+                left: 10px;
+                bottom: 10px;
+                width: calc(100vw - 20px);
+                max-height: 80vh;
+            }
+
+            #priceCardContent {
+                max-height: calc(80vh - 65px);
             }
         }
     </style>
@@ -141,9 +335,11 @@
                         data-bs-parent="#accordionExample">
                         <div class="accordion-body">
                             <div class="card">
-                                <div class="card-header small d-flex justify-content-between text-center" style="font-size: 13px;">
-                                    <span> DCF List - Approval</span><div><input type="text" id="dcf_search"
-                                        class="form-control border-0  bg-white" placeholder="Search..."></div>
+                                <div class="card-header small d-flex justify-content-between text-center"
+                                    style="font-size: 13px;">
+                                    <span> DCF List - Approval</span>
+                                    <div><input type="text" id="dcf_search" class="form-control border-0  bg-white"
+                                            placeholder="Search..."></div>
                                 </div>
 
                                 <div class="card-body m-0 p-0  "
@@ -252,6 +448,78 @@
 
         </div>
     </div>
+
+
+    <!-- Floating Price List Card -->
+    <div id="priceListCard" class="price-list-card">
+
+        <div class="price-card-header">
+            <div>
+                <h5 class="mb-1">Product Price List</h5>
+                <small id="priceCardSubtitle">Customer Price Details</small>
+            </div>
+
+            <button type="button" class="price-card-close" id="closePriceListCard">
+                &times;
+            </button>
+        </div>
+
+        <div id="priceCardLoading" class="text-center py-4">
+            <div class="spinner-border text-primary"></div>
+            <p class="mt-2 mb-0">Loading price details...</p>
+        </div>
+
+        <div id="priceCardContent" style="display:none;">
+
+            <!-- Common Product / Model / Type Price -->
+            <div class="price-card-common">
+
+                <div class="price-card-info">
+                    <div class="price-info-label">Product</div>
+                    <div class="price-info-value" id="priceProductName">-</div>
+                </div>
+
+                <div class="price-card-info">
+                    <div class="price-info-label">Model</div>
+                    <div class="price-info-value" id="priceModelName">-</div>
+                </div>
+
+                <div class="price-card-info">
+                    <div class="price-info-label">Type</div>
+                    <div class="price-info-value" id="priceTypeName">-</div>
+                </div>
+
+                <div class="price-card-common-price">
+                    <div class="price-info-label">Common Price Details</div>
+
+                    <div class="price-common-amount" id="priceCommonMRP">
+                        MRP: ₹0
+                    </div>
+
+                    <div class="price-common-range">
+                        <span id="priceCommonMin">Min: ₹0</span>
+                        <span id="priceCommonMax">Max: ₹0</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Subtype Price List -->
+            <div class="price-card-subtype-heading">
+                <span>Subtype Price List</span>
+                <span class="badge bg-secondary" id="priceSubtypeCount">0</span>
+            </div>
+
+            <div id="priceSubtypeList"></div>
+
+        </div>
+
+        <div id="priceCardError" class="alert alert-warning m-3" style="display:none;">
+        </div>
+
+    </div>
+
+
     <div id='footer' class="mt-auto"></div>
 
 

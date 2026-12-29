@@ -24,6 +24,7 @@ if(phone_id != null)
 
 }
 
+  get_all_states();
 if(cus_id != null)
 {
   get_customer()
@@ -66,7 +67,6 @@ $("#cus_address").val(urlParams.get('address'))
  check_login();
  get_work_type();
  get_employee();
- 
  //$('#cus_type_model').modal('show'); 
  
  
@@ -245,7 +245,7 @@ $('#cus_name').on('input',function(){
       $('#cus_phone').val(obj.cus_phone)
       $('#cus_aphone').val(obj.cus_aphone)
       $('#cus_place').val(obj.cus_place)
-      $('#cus_state').val(obj.cus_state)
+      $('#cus_state').val(obj.cus_state_id)
       $('#cus_exp').val(obj.cus_exp)
       $('#cus_tmodel').val(obj.cus_tmodel)
       $('#cus_impcus_sub').val(obj.cus_impcus_sub)
@@ -547,7 +547,8 @@ $.ajax({
     cus_phone: $("#cus_phone").val(),
     cus_aphone: $("#cus_aphone").val(),
     cus_place: $("#cus_place").val(),
-    cus_state: $("#cus_state").val(),
+    cus_state_id: $('#cus_state').val(),
+    cus_state: $('#cus_state option:selected').text(),
     //$('#work_type_list :selected').text(),
     cus_lang: cus_lang,
     cus_exp: $("#cus_exp").val(),
@@ -620,7 +621,8 @@ cus_gst : $("#cus_gst").val(),
 cus_lead_source :$('#cus_lead_source').val(),
 cus_aphone : $('#cus_aphone').val(),
 cus_place : $('#cus_place').val(),
-cus_state : $('#cus_state').val(),
+cus_state_id: $('#cus_state').val(),
+cus_state: $('#cus_state option:selected').text(),
 cus_exp : $('#cus_exp').val(),
 cus_tmodel : $('#cus_tmodel').val(),
 cus_imp : $('#cus_imp').val(),
@@ -634,7 +636,15 @@ cus_oproduct: $('#cus_oproduct').val()
 }, 
   success: function (response) {
     console.log(response)
-    location.reload()
+    if(response.trim() == "ok"){
+        salert("Success", "Customer updated successfully", "success");
+        setTimeout(function(){
+            window.location.reload();
+        }, 500);
+    }
+    else{
+        salert("Error", "Failed to update customer", "error");
+    }
 
 
 
@@ -781,6 +791,33 @@ if(reload_p =="yes")
       
    }
  
+   function get_all_states()
+   {
+    $.ajax({
+      url: "php/get_states.php",
+      type: "post",
+      data: {country_id: 1},
+      dataType: "json",
+      success: function (response) {
+        console.log(response);
+        $("#cus_state").empty();
+        if (response.status == true) {
+          var obj = response.data;
+          $("#cus_state").append("<option value=''>Select State</option>");
+          obj.forEach(function (obj) {
+            $("#cus_state").append(" <option value='" + obj.state_id + "' data-cus_state='" + obj.state + "'>" + obj.state + "</option>");
+          });
+        } else {
+          $("#cus_state").append("<option value=''>Select State</option>");
+          salert("Error", response.message, "error");
+
+        }
+      },
+      error: function (xhr) {
+          //Do Something to handle error
+      }
+    });
+   }
  
   
 

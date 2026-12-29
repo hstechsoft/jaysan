@@ -1,10 +1,11 @@
 <?php
  include 'db_head.php';
 
- $godown_name = test_input($_GET['godown_name']);
-$place = test_input($_GET['place']);
-$address = test_input($_GET['address']);
-$gst = test_input($_GET['gst']);
+ $godown_name = test_input($_POST['godown_name']);
+$place = test_input($_POST['place']);
+$address = test_input($_POST['address']);
+$gst = test_input($_POST['gst']);
+$godown_bank = test_input($_POST['godown_bank']);
 
 
  
@@ -19,7 +20,7 @@ return $data;
 
 
 
- $sql = "INSERT INTO godown ( godown_name,place,address,gst) VALUES ($godown_name,$place,$address,$gst)";
+ $sql = "INSERT INTO godown ( godown_name,place,address,gst,bank_id) VALUES ($godown_name,$place,$address,$gst,$godown_bank)";
 
   if ($conn->query($sql) === TRUE) {
    echo "ok";

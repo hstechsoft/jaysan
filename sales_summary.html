@@ -150,6 +150,170 @@
         canvas {
             max-width: 100% !important;
         }
+        
+        /* sub type accordion */
+        /* Main Product Sub Type Card */
+.product-sub-type-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+    margin-bottom: 10px;
+}
+
+.product-sub-type-main-btn {
+    padding: 11px 13px !important;
+    font-size: 13px;
+    font-weight: 600;
+    background: #f8fafc;
+    color: #334155;
+    box-shadow: none !important;
+}
+
+.product-sub-type-main-btn:not(.collapsed) {
+    background: #eef4ff;
+    color: #0d6efd;
+}
+
+.product-sub-type-main-body {
+    padding: 8px !important;
+}
+
+/* Inner section accordions */
+#sub_type_div .sub-type-section {
+    border: 1px solid #e8edf3;
+    border-radius: 7px;
+    margin-bottom: 5px;
+    overflow: hidden;
+}
+
+#sub_type_div .sub-type-section-btn {
+    padding: 9px 11px !important;
+    min-height: 38px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+    background: #f8fafc;
+    box-shadow: none !important;
+}
+
+#sub_type_div .sub-type-section-btn:not(.collapsed) {
+    background: #edf4ff;
+    color: #0d6efd;
+}
+
+.sub-type-section-title {
+    overflow-wrap: anywhere;
+    line-height: 1.3;
+}
+
+.sub-type-count {
+    background: #0d6efd;
+    color: #fff;
+    font-size: 10px;
+    min-width: 20px;
+    text-align: center;
+    padding: 3px 6px;
+    border-radius: 5px;
+}
+
+/* Inner section body */
+#sub_type_div .sub-type-section-body {
+    padding: 8px !important;
+    background: #fff;
+}
+
+/* Responsive options grid */
+.sub-type-options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.sub-type-option {
+    border: 1px solid #edf0f4;
+    background: #fff;
+    border-radius: 6px;
+    padding: 6px 8px;
+    min-width: 0;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.sub-type-option:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+.sub-type-option .form-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 0;
+    padding-left: 0;
+}
+
+.sub-type-option .form-check-input {
+    position: static;
+    float: none;
+    margin: 3px 0 0;
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
+}
+
+.sub-type-option .form-check-label {
+    min-width: 0;
+    cursor: pointer;
+    font-size: 11px;
+    line-height: 1.35;
+    color: #334155;
+    overflow-wrap: anywhere;
+}
+
+.sub-type-name {
+    font-weight: 500;
+}
+
+.sub-type-offer {
+    display: inline-block;
+    margin-left: 4px;
+    color: #dc3545;
+    font-size: 9px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+
+    .product-sub-type-main-btn {
+        padding: 10px !important;
+        font-size: 12px;
+    }
+
+    .product-sub-type-main-body {
+        padding: 6px !important;
+    }
+
+    #sub_type_div .sub-type-section-btn {
+        padding: 8px !important;
+        font-size: 11px;
+    }
+
+    #sub_type_div .sub-type-section-body {
+        padding: 6px !important;
+    }
+
+    .sub-type-options-grid {
+        grid-template-columns: 1fr;
+        gap: 5px;
+    }
+
+    .sub-type-option {
+        padding: 7px;
+    }
+}
     </style>
 
 
@@ -288,6 +452,48 @@
                                     <label for="type">Type</label>
                                 </div>
 
+                                <!-- Sub Type Section -->
+                                <div class="card d-none product-sub-type-card" id="product_sub_type_card">
+
+                                    <!-- Main Accordion -->
+                                    <div class="accordion accordion-flush" id="product_sub_type_main">
+
+                                        <div class="accordion-item">
+
+                                            <h2 class="accordion-header" id="product_sub_type_main_heading">
+                                                <button class="accordion-button collapsed product-sub-type-main-btn"
+                                                    type="button" data-bs-toggle="collapse"
+                                                    data-bs-target="#product_sub_type_main_collapse"
+                                                    aria-expanded="false"
+                                                    aria-controls="product_sub_type_main_collapse">
+
+                                                    <i class="fa fa-cubes me-2"></i>
+                                                    <span class="fw-semibold">Product Sub Type</span>
+
+                                                    <span class="badge bg-primary ms-2" id="sub_type_selected_count">
+                                                        0
+                                                    </span>
+
+                                                </button>
+                                            </h2>
+
+                                            <div id="product_sub_type_main_collapse" class="accordion-collapse collapse"
+                                                aria-labelledby="product_sub_type_main_heading"
+                                                data-bs-parent="#product_sub_type_main">
+
+                                                <div class="accordion-body product-sub-type-main-body">
+
+                                                    <!-- Nested accordions -->
+                                                    <div class="accordion accordion-flush" id="sub_type_div">
+                                                    </div>
+
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <!-- Dates -->
                                 <div class="row g-2 mb-2">
                                     <div class="col-6">
@@ -338,7 +544,7 @@
                                             <th>#</th>
                                             <th>Product <input type="text" class="float-end" id="sales_summary_search"
                                                     placeholder="Search"></th>
-                                            <th>Qty</th>
+                                            <th id="thead_qty">Qty</th>
                                             <th id="thead_price">Price</th>
                                         </tr>
                                     </thead>
@@ -376,45 +582,45 @@
             box-shadow:0 0 10px rgba(0,0,0,0.2); 
             display:none; z-index:999"></div>
 
-        <div id='footer' class="mt-auto"></div>
+    <div id='footer' class="mt-auto"></div>
 
 
-        <!-- jQuery -->
-        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
-        <!-- jQuery UI -->
-        <script src="https://code.jquery.com/ui/1.13.1/jquery-ui.min.js"></script>
+    <!-- jQuery UI -->
+    <script src="https://code.jquery.com/ui/1.13.1/jquery-ui.min.js"></script>
 
-        <!-- jQuery UI CSS -->
+    <!-- jQuery UI CSS -->
 
-        <!-- bootstrap include -->
-        <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"
-            integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3"
-            crossorigin="anonymous"></script>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js"
-            integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V"
-            crossorigin="anonymous"></script>
-
-
-        <!-- font awesome -->
-        <script src="https://kit.fontawesome.com/86b62f3d3e.js" crossorigin="anonymous"></script>
-
-        <!-- Sweet alert -->
-        <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
-
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- bootstrap include -->
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"
+        integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js"
+        integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V"
+        crossorigin="anonymous"></script>
 
 
-        <!-- graph -->
-        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
-        <script src="https://code.highcharts.com/highcharts.js"></script>
-        <script src="https://code.highcharts.com/highcharts-3d.js"></script>
+    <!-- font awesome -->
+    <script src="https://kit.fontawesome.com/86b62f3d3e.js" crossorigin="anonymous"></script>
 
-        <!-- external js -->
-        <script src="js/sales_summary.js" type="module"></script>
-        <script src="js/menu.js" type="module"></script>
-        <!-- <script src="js/get_all_id.js" type="module"></script> -->
+    <!-- Sweet alert -->
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+
+    <!-- graph -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+    <script src="https://code.highcharts.com/highcharts.js"></script>
+    <script src="https://code.highcharts.com/highcharts-3d.js"></script>
+
+    <!-- external js -->
+    <script src="js/sales_summary.js" type="module"></script>
+    <script src="js/menu.js" type="module"></script>
+    <!-- <script src="js/get_all_id.js" type="module"></script> -->
 
 
 </body>

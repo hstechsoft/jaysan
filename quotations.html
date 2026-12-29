@@ -130,6 +130,129 @@
             background: #fff8f8;
         }
 
+        .quotation-payment-summary {
+            min-width: 150px;
+            max-width: 220px;
+            line-height: 1.35;
+        }
+
+        .quotation-payment-summary .progress {
+            background-color: #e9ecef;
+            border-radius: 10px;
+        }
+
+        .quotation-payment-summary .progress-bar {
+            border-radius: 10px;
+        }
+
+        /* workflow status badges  */
+
+
+        /* Common workflow badge style */
+        .workflow-badge {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 1.5;
+            letter-spacing: 0.1px;
+            border: 1px solid transparent;
+        }
+
+        /* 1. Draft - Slate */
+        .badge-draft {
+            background: #c2e0fd;
+            color: #334155;
+            border-color: #cbd5e1;
+        }
+
+        /* 2. Production Pending - Blue */
+        .badge-production {
+            background: #a3c8f8;
+            color: #1e40af;
+            border-color: #6eadf5;
+        }
+
+        /* 3. Production Correction - Red */
+        .badge-production-correction {
+            background: #f8cece;
+            color: #991b1b;
+            border-color: #fca5a5;
+        }
+
+        /* 4. Accounts Pending - Amber */
+        .badge-accounts-pending {
+            background: #f5e9bb;
+            color: #92400e;
+            border-color: #fcd34d;
+        }
+
+        /* 5. Accounts Approved - Emerald */
+        .badge-accounts-approved {
+            background: #c7fae0;
+            color: #065f46;
+            border-color: #6ee7b7;
+        }
+
+        /* 6. Store Pending - Sky */
+        .badge-store-pending {
+            background: #a0c3da;
+            color: #075985;
+            border-color: #7dd3fc;
+        }
+
+        /* 7. Store Confirmed - Neutral */
+        .badge-store-confirmed {
+            background: #f3d6c8;
+            color: #44403c;
+            border-color: #a8a29e;
+        }
+
+        /* 8. Production Head Review - Violet */
+        .badge-split-review {
+            background: #d5cef7;
+            color: #5b21b6;
+            border-color: #bdadfd;
+        }
+
+        /* 9. Store Correction - Orange */
+        .badge-store-correction {
+            background: #f7e1c5;
+            color: #9a3412;
+            border-color: #fdba74;
+        }
+
+        /* 10. DCF Payment Pending - Pink */
+        .badge-dcf-payment {
+            background: #f5d8e8;
+            color: #9d174d;
+            border-color: #f9a8d4;
+        }
+
+        /* 11. Ready to Parcel - Teal */
+        .badge-parcel {
+            background: #ccfbf1;
+            color: #115e59;
+            border-color: #5eead4;
+        }
+
+        /* 12. Ready to Dispatch - Indigo */
+        .badge-dispatch {
+            background: #e0e7ff;
+            color: #3730a3;
+            border-color: #a5b4fc;
+        }
+
+        /* 13. Delivered - Lime */
+        .badge-delivered {
+            background: #ecfccb;
+            color: #3f6212;
+            border-color: #bef264;
+        }
+
+
+
         @media (max-width: 767px) {
             main.container-fluid {
                 padding-left: 10px;
@@ -173,7 +296,7 @@
 
 
 
-        <div class="page-wrapper">
+        <div class="page-wrapper  mt-5 mt-md-0">
 
             <!-- content -->
 
@@ -204,6 +327,9 @@
                         <div class="card-header"><strong><i class="bi bi-file-earmark-text me-2"></i>Quotation
                                 Details</strong></div>
                         <div class="card-body">
+
+                            <input type="hidden" id="workflow_status" value="draft">
+
                             <div class="mb-2">
                                 <label class="form-label" for="quotation_number">Quotation Number</label>
                                 <input class="form-control form-control-sm" id="quotation_number" readonly
@@ -234,6 +360,14 @@
                                 <textarea class="form-control form-control-sm" id="customer_address" rows="2"
                                     required></textarea>
                             </div>
+                            <div class="mb-2">
+                                <label class="form-label" for="customer_gst">Customer GST</label>
+                                <input class="form-control form-control-sm" id="customer_gst" maxlength="20">
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label" for="customer_pincode">Customer Pincode</label>
+                                <input class="form-control form-control-sm" id="customer_pincode" maxlength="10">
+                            </div>
 
                             <div class="section-heading d-flex justify-content-between align-items-center">
                                 <span>Shipping Details</span>
@@ -249,17 +383,41 @@
                                 </div>
                                 <div class="mb-2">
                                     <label class="form-label" for="ship_to_cus_contact">Recipient Contact</label>
-                                    <input class="form-control form-control-sm" id="ship_to_cus_contact" maxlength="20">
+                                    <input class="form-control form-control-sm" id="ship_to_cus_contact" maxlength="20" disabled>
                                 </div>
                                 <div class="mb-2">
                                     <label class="form-label" for="ship_to_address">Ship To Address</label>
-                                    <textarea class="form-control form-control-sm" id="ship_to_address"
+                                    <textarea class="form-control form-control-sm" id="ship_to_address" disabled
                                         rows="2"></textarea>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label" for="ship_to_cus_gst">Recipient GST</label>
+                                    <input class="form-control form-control-sm" id="ship_to_cus_gst" maxlength="20" disabled>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label" for="ship_to_cus_pincode">Recipient Pincode</label>
+                                    <input class="form-control form-control-sm" id="ship_to_cus_pincode" maxlength="10" disabled>
                                 </div>
                             </div>
                             <div class="mb-2">
                                 <label class="form-label" for="qu_validity">Quotation Valid Until</label>
                                 <input type="date" class="form-control form-control-sm" id="qu_validity">
+                            </div>
+                            <div class="mb-2">
+                                <select class="form-select form-select-sm" id="country">
+                                    <option value="">Select Country</option>
+                                </select>
+                            </div>
+                            <div class="mb-2">
+                                <select class="form-select form-select-sm" id="ship_to_state">
+                                    <option value="">Select State</option>
+                                </select>
+                            </div>
+                            <div class="mb-2">
+                                <select class="form-select form-select-sm" id="state" disabled>
+                                    <option value="within">Tamil Nadu</option>
+                                    <option value="outside">Other State</option>
+                                </select>
                             </div>
                             <div class="mb-2">
                                 <label class="form-label" for="qu_remarks">Remarks</label>
@@ -270,11 +428,15 @@
                             <button type="button" id="save_draft_btn" class="btn btn-outline-primary btn-sm">
                                 <i class="bi bi-save me-1"></i> Save Draft
                             </button>
+                            <button type="button" id="update_draft_btn"
+                                class="btn btn-outline-warning text-dark btn-sm d-none">
+                                <i class="bi bi-save me-1"></i> Update Draft
+                            </button>
                             <button type="button" id="submit_quotation_btn" class="btn btn-primary btn-sm">
                                 <i class="bi bi-send me-1"></i> Submit for Approval
                             </button>
-                            <button type="button" id="cancel_quotation_btn" class="btn btn-outline-danger btn-sm"
-                                disabled>
+                            <button type="button" id="cancel_quotation_btn"
+                                class="btn btn-outline-danger btn-sm d-none">
                                 <i class="bi bi-x-circle me-1"></i> Cancel Quotation
                             </button>
                         </div>
@@ -289,21 +451,59 @@
                         </div>
                         <div class="card-body">
                             <div class="row g-2 align-items-end mb-3">
-                                <div class="col-md-7">
+                                <div class="col-md-5">
                                     <label class="form-label" for="parts">Search Spare Part</label>
                                     <input type="text" class="form-control form-control-sm" id="parts"
                                         placeholder="Type part name or part number">
-                                    <small class="text-muted">Select a suggestion before clicking Add Part.</small>
+                                    <!-- <small class="text-muted">Select a suggestion before clicking Add Part.</small> -->
                                 </div>
-                                <div class="col-md-2">
-                                    <label class="form-label" for="new_part_qty">Quantity</label>
-                                    <input type="number" min="1" step="1" class="form-control form-control-sm"
-                                        id="new_part_qty" value="1">
+                                <div class="col-md-5">
+                                    <label class="form-label" for="from_godown">From Godown</label>
+                                    <select class="form-select form-select-sm" id="from_godown">
+                                        <option value="">Select Godown</option>
+                                    </select>
                                 </div>
-                                <div class="col-md-3 d-grid">
+                                <div class="col-md-2 d-grid">
                                     <button type="button" class="btn btn-outline-primary btn-sm" id="add_parts_btn">
                                         <i class="bi bi-plus-lg"></i> Add Part
                                     </button>
+                                </div>
+                            </div>
+
+                            <!-- Quotation Correction Information -->
+                            <div id="correction_info" class="d-none mb-3">
+                                <div class="alert alert-warning border rounded-3 py-2 px-3 mb-0">
+
+                                    <div class="d-flex align-items-start gap-2">
+                                        <i class="fa fa-exclamation-circle text-warning mt-1"></i>
+
+                                        <div class="flex-grow-1 min-width-0">
+                                            <div
+                                                class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                                <span class="fw-semibold small">
+                                                    Quotation Correction Required
+                                                </span>
+
+                                                <span id="correction_revision"
+                                                    class="badge bg-warning-subtle text-dark border">
+                                                </span>
+                                            </div>
+
+                                            <p id="correction_message" class="small text-muted mb-2 mt-1">
+                                            </p>
+
+                                            <div class="bg-white rounded-2 border px-2 py-2">
+                                                <div class="small fw-semibold text-secondary mb-1">
+                                                    <i class="fa fa-comment-dots me-1"></i>
+                                                    Remark
+                                                </div>
+
+                                                <div id="correction_remark" class="small text-dark">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
                                 </div>
                             </div>
 
@@ -316,12 +516,12 @@
                                             <th>Qty</th>
                                             <th>UOM</th>
                                             <th>HSN</th>
-                                            <th>GST %</th>
                                             <th>Price</th>
                                             <th>Gross</th>
                                             <th>Discount %</th>
+                                            <th>GST %</th>
                                             <th>Net Total</th>
-                                            <th></th>
+                                            <th>Action</th>
                                         </tr>
                                     </thead>
                                     <tbody id="parts_list_tbody">
@@ -368,6 +568,46 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="col-12">
+                    <div class="table-responsive">
+                        <table class="table caption-top table-bordered table-striped small">
+                            <caption></caption>
+                            <thead class="table-light small text-center">
+
+                                <tr>
+                                    <th scope="col">#</th>
+                                    <th scope="col">Quotation No</th>
+                                    <th scope="col">Customer</th>
+                                    <th scope="col">State</th>
+                                    <th scope="col">Date</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">
+                                        <select class="form-select form-select-sm" id="approval_level">
+                                            <option value="">All Levels</option>
+                                            <option value="marketing">Marketing</option>
+                                            <option value="production">Production</option>
+                                            <option value="accounts">Accounts</option>
+                                            <option value="store">Store</option>
+                                            <option value="dcf">DCF</option>
+                                            <option value="dispatch">Dispatch</option>
+                                            <option value="delivered">Delivered</option>
+                                            <option value="cancelled">Cancelled</option>
+                                        </select>
+                                    </th>
+                                    <th scope="col">Payment Status</th>
+                                    <th scope="col">Actions</th>
+
+                                </tr>
+                            </thead>
+                            <tbody class="small text-center" id="quotations_tbody">
+
+                            </tbody>
+
+
+                        </table>
+                    </div>
+                </div>
             </div>
 
 
@@ -411,6 +651,181 @@
             </div>
         </div>
 
+        <!-- payment modal -->
+        <div class="modal fade" id="quotation_pay" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+            aria-labelledby="quotation_payLabel" aria-hidden="true">
+            <div class="modal-dialog ">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h6 class="modal-title" id="quotation_payLabel">Quotation Payment</h6>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body m-0  mb-2">
+                        <div class="card">
+                            <div class="card-header">
+                                Payment Details
+                            </div>
+                            <div class="card-header">
+                                <div class="row g-3">
+
+                                    <div class="col-md-6">
+                                        <div class="card p-3">
+                                            <small class="text-secondary">Quotation Amount</small>
+                                            <h6 class="text-success small">₹ <strong
+                                                    id="total_quotation_amount">0.00</strong></h6>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="card p-3">
+                                            <small class="text-secondary">Balance</small>
+                                            <h6 class="text-danger small">₹ <strong id="quotation_balance">0.00</strong>
+                                            </h6>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="card p-3">
+                                            <small class="text-secondary">Total Paid</small>
+                                            <h6 class="text-success small">₹ <strong
+                                                    id="total_paid_amount">0.00</strong></h6>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="card p-3">
+                                            <small class="text-info">Total Advance Used</small>
+                                            <h6 class="text-success small">₹ <strong
+                                                    id="total_advance_used">0.00</strong></h6>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                            <div class="card-body">
+
+                                <div class="row row-cols-1 ">
+
+
+
+                                    <div class="col">
+                                        <div class='input-group mb-2'>
+                                            <label class='input-group-text' for='amount'><span>
+                                                    Amount
+                                                </span>
+                                            </label>
+                                            <input id='amount' type='number' class='form-control'>
+                                        </div>
+                                    </div>
+
+                                    <div class="col">
+
+
+                                        <div class='input-group mb-2'>
+                                            <label class='input-group-text' for='ref_no'><span>
+                                                    Paid on
+                                                </span>
+                                            </label>
+                                            <input type='datetime-local' id='payment_date' class='form-control'
+                                                placeholder='Date'>
+                                        </div>
+                                    </div>
+
+                                    <div class="col">
+                                        <div class='input-group mb-2'>
+                                            <select id='godown_bank' class='form-control mrequired' required>
+                                                <option value=''>Select Bank</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="col">
+                                        <div class='input-group mb-2'>
+                                            <label class='input-group-text' for='ref_no'><span>
+                                                    Reference No
+                                                </span>
+                                            </label>
+                                            <input id='ref_no' type='text' class='form-control'>
+                                        </div>
+                                    </div>
+
+                                    <div class="col d-flex justify-content-center gap-2">
+                                        <div class='input-group mb-2'>
+                                            <label class='input-group-text' for='utr_no'><span>
+                                                    UTR No
+                                                </span>
+                                            </label>
+                                            <input id='utr_no' type='text' class='form-control'>
+                                        </div>
+                                        <button class="btn btn-primary btn-sm" id="payment_add_btn" type="button">
+                                            Add</button>
+                                    </div>
+
+                                </div>
+
+                                <div class="card d-none" id="advance_payment_card">
+                                    <div class="card-header p-0">
+                                        Advance Payment
+                                    </div>
+                                    <div class="card-body p-0">
+
+                                        <div class="table-responsive">
+                                            <table class="table caption-top table-bordered table-striped ">
+                                                <thead style="font-size: 10px;">
+
+                                                    <tr>
+                                                        <th scope="col">#</th>
+                                                        <th scope="col">UTR.No</th>
+                                                        <th scope="col">Available Amount</th>
+
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="advance_payment_tbody">
+
+
+
+                                                </tbody>
+
+
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <table id='payment_table1_m'
+                                    class='table table-bordered border-dark border-opacity-50 text-center small'>
+                                    <thead class="small">
+                                        <tr class="small">
+
+                                            <th colspan='8' scope='col' class='bg-info bg-opacity-25'>Payment</th>
+
+                                        </tr>
+
+                                        <tr class="small">
+
+                                            <th scope='col'>#</th>
+                                            <th scope='col'>Ref No</th>
+                                            <th scope='col'>UTR No</th>
+                                            <th scope='col'>Amount</th>
+                                            <th scope='col'>Dated</th>
+                                            <th scope='col'>Status</th>
+                                            <th scope='col'>Delete</th>
+
+
+                                        </tr>
+                                    </thead>
+                                    <tbody class='align-middle small' id='payment_table'>
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
 
 
     </div>
@@ -438,7 +853,7 @@
     <script src="https://kit.fontawesome.com/86b62f3d3e.js" crossorigin="anonymous"></script>
 
     <!-- Sweet alert -->
-    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 
     <!-- external js -->

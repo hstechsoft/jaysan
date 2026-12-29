@@ -83,69 +83,232 @@ $(document).ready(function () {
     }
   });
 
-  $('#system_request_tbody').on('click', "button", function () {
-    var part_id = $(this).val() || 0;
-    var status = $(this).closest("tr").find(".req_status").val() || '';
 
-    var reason = $("#status_reason").val() || '';
-    var mrf_id = $(".mrf_ids_container input[name='mrf_id_" + part_id + "']:checked").val() || 0;
+  $('#system_request_tbody').on('click', 'button', function () {
 
-    console.log("Selected MRF ID:", mrf_id);
-    console.log("Selected part_id:", part_id);
-    console.log("Selected status:", status);
-    if (status == '' || part_id <= 0 || mrf_id <= 0) {
-      salert("Warning", "Select Status and MRF Id, Or Data Missing!, Try Later.", "warning");
-    } else {
-      update_mrf_request(part_id, status, mrf_id, reason);
+    var row = $(this).closest("tr");
+
+    var part_id = parseInt(row.data("part_id")) || 0;
+    var part_name = row.data("part_name") || '';
+
+    $("#mrf_status_modalLabel").text(
+      `Map MRF for ${part_name} - Request`
+    );
+
+    $("#save_status_btn").data({
+      part_id: part_id
+    });
+
+    $("#mrf_status_tbody").empty();
+
+    $("#mrf_status_modal").modal("show");
+
+    get_mrf_to_map(part_id);
+  });
+
+  $("#mrf_status_tbody").on("change", ".mrf_id_select", function () {
+
+    let select = $(this);
+    let row = select.closest("tr");
+
+    let selected_option = select.find("option:selected");
+
+    let mrf_id = parseInt(select.val()) || 0;
+
+    let mrf_qty = parseFloat(selected_option.data("mrf_qty")) || 0;
+
+    let mrf_available = parseFloat(
+      selected_option.data("mrf_available")
+    ) || 0;
+
+    let max_allowed = parseFloat(
+      selected_option.data("max_allowed")
+    ) || 0;
+
+    let dated = selected_option.data("dated") || "-";
+
+    let mapped_details = selected_option.data("mapped_details") ||
+      "No previous mapping";
+
+    if (mrf_id <= 0) {
+
+      row.find(".mrf_req_qty")
+        .val(0)
+        .prop("disabled", true)
+        .attr("max", 0);
+
+      row.find(".mrf_max_allowed").text("Maximum allowed: 0");
+
+      row.find(".mrf_details").html("Select an MRF to view details.");
+
+      return;
     }
+
+    row.find(".mrf_req_qty")
+      .val(0)
+      .prop("disabled", false)
+      .attr("max", max_allowed);
+
+    row.find(".mrf_max_allowed").text(
+      "Maximum allowed: " + max_allowed
+    );
+
+    row.find(".mrf_details").html(`
+        <strong>MRF ID:</strong> ${mrf_id}
+        <br>
+        <strong>Date:</strong> ${dated}
+        <br>
+        <strong>Total Qty:</strong> ${mrf_qty}
+        <br>
+        <strong>Unmapped Qty:</strong> ${mrf_available}
+        <br>
+        <strong>Mapped Details:</strong> ${mapped_details}
+    `);
 
   });
 
-  $('#system_request_tbody').on('change', ".req_status", function () {
-    var status = $(this).val() || '';
+  $("#mrf_status_tbody").on("input", ".mrf_req_qty", function () {
 
-    if (status == '') {
-      salert("Warning", "Select Status Or Data Missing!, Try Later.", "warning");
+    let input = $(this);
+
+    let max_allowed = parseFloat(input.attr("max")) || 0;
+    let entered_qty = parseFloat(input.val()) || 0;
+
+    if (entered_qty > max_allowed) {
+      input.val(max_allowed);
     }
-    // else if (status == 'cancelled') {
-    //   $("#mrf_no").addClass("d-none");
-    //   $("#mrf_status_modal").modal("show");
-    // }
-    // else {
-    //   $("#mrf_status_modal").modal("show");
-    // }
+
+    if (entered_qty < 0) {
+      input.val(0);
+    }
+  });
+
+
+  $("#mrf_status_tbody").on("click", ".mrf_req_submit", function () {
+
+    let button = $(this);
+
+    let row = button.closest("tr");
+
+    let part_id = parseInt(button.data("part_id")) || 0;
+    let emp_id = parseInt(current_user_id) || 0;
+
+    let mrf_req_id = parseInt(button.data("mrf_req_id")) || 0;
+
+    let mrf_id = parseInt(row.find(".mrf_id_select").val()) || 0;
+
+    let qty = parseFloat(row.find(".mrf_req_qty").val()) || 0;
+
+    let status = row.find(".mrf_req_status").val() || "";
+
+    let reason = row.find(".mrf_req_reason").val() || "";
+
+    let max_allowed = parseFloat(
+      row.find(".mrf_req_qty").attr("max")
+    ) || 0;
+
+    let mrf_id_details = [];
+
+    if (mrf_id <= 0) {
+
+      salert(
+        "Warning",
+        "Please select an MRF ID.",
+        "warning"
+      );
+
+      return;
+    }
+
+    if (qty <= 0) {
+
+      salert(
+        "Warning",
+        "Enter a valid quantity.",
+        "warning"
+      );
+
+      return;
+    }
+
+    if (qty > max_allowed) {
+
+      salert(
+        "Warning",
+        "Quantity exceeds the available balance.",
+        "warning"
+      );
+
+      return;
+    }
+
+    mrf_id_details.push({
+      mrf_id: mrf_id,
+      mrf_request_id: mrf_req_id,
+      qty: qty,
+      status: status,
+      reason: reason
+    });
+
+    if (part_id <= 0 || emp_id <= 0 || mrf_id_details.length === 0) {
+
+      salert(
+        "Warning",
+        "Enter a valid quantity for at least one MRF.",
+        "warning"
+      );
+
+      return;
+    }
+
+    update_mrf_request(part_id, mrf_id_details, emp_id);
 
   });
 
-  $("#save_status_btn").on("click", function () {
-    var mrf_no = '';
-    var reason = '';
 
-    if ($("#mrf_no").hasClass('d-none')) {
+  // $('#system_request_tbody').on('change', ".req_status", function () {
+  //   var status = $(this).val() || '';
+  //   var row = $(this).closest("tr");
+  //   var part_id = row.data("part_id") || 0;
+  //   var part_name = row.data("part_name") || '';
+  //   var mrf_req_id = row.data("mrf_req_id") || 0;
 
-      reason = $("#status_reason").val() || '';
+  //   if (status != '') {
+  //     $("#mrf_status_modalLabel").text(`Update Status for Part: ${part_name}`);
+  //     $("#save_status_btn").data({ "part_id": part_id, "status": status, "mrf_req_id": mrf_req_id });
+  //     $("#mrf_status_modal").modal("show");
+  //     get_mrf_to_map(part_id);
+  //   }
 
-      if (reason == '') {
-        salert("Warning", "Reason required.", "warning");
-        return;
-      }
-      else {
-        $("#mrf_status_modal").modal("hide");
-      }
-    }
-    else {
-      mrf_no = $("#mrf_no").val() || '';
-      reason = $("#status_reason").val() || '';
+  // });
 
-      if (mrf_no == '' || reason == '') {
-        salert("Warning", "MRF/No and Reason required.", "warning");
-        return;
-      }
-      else {
-        $("#mrf_status_modal").modal("hide");
-      }
-    }
-  })
+  // $("#save_status_btn").on("click", function () {
+
+  //   var part_id = $(this).data("part_id") || 0;
+  //   var mrf_req_id = $(this).data("mrf_req_id") || 0;
+  //   var status = $(this).data("status") || '';
+  //   var mrf_id_details = [];
+
+  //   $("#mrf_status_tbody tr").each(function () {
+  //     var mrf_id = $(this).data("mrf_id") || 0;
+  //     var qty = $(this).find(".mrf_req_qty").val() || 0;
+  //     var reason = $(this).find(".mrf_req_reason").val() || '';
+
+  //     if (mrf_id > 0) {
+  //       mrf_id_details.push({mrf_id: mrf_id, qty: qty, status: status, reason: reason});
+  //     }
+  //   });
+
+  //   if (status == '' || part_id <= 0 || mrf_id_details.length <= 0) {
+  //     salert("Warning", "Select Status and MRF Id, Or Data Missing!, Try Later.", "warning");
+  //     return;
+  //   }
+  //   update_mrf_request(part_id, mrf_id_details, mrf_req_id);
+
+
+  // })
+
+
 
   $("#material_requset_form_table").on("click", "tr td button", function (event) {
     event.preventDefault();
@@ -416,6 +579,8 @@ function get_material_request_form_parts_search_mrf_id(part_id) {
     }
   }).then(function (response) {
 
+    console.log(response);
+
     if (response.trim() == "error" || response.trim() == "0 result") {
       return `<span class="text-muted">No MRF Found</span>`;
     }
@@ -426,14 +591,15 @@ function get_material_request_form_parts_search_mrf_id(part_id) {
 
     obj.forEach(function (item) {
 
-      mrf_ids += `
+      if (parseFloat(item.mrf_receive_qty || 0) < (item.mrf_po_qty != null ? parseFloat(item.mrf_po_qty) : parseFloat(item.mrf_batch_qty))) {
+        mrf_ids += `
                 <label class="badge bg-light text-dark border" for="mrf_id_${part_id}">
-                    <input class="form-check-input" type="radio" name="mrf_id_${part_id}"
+                    <input class="form-check-input d-none" type="radio" name="mrf_id_${part_id}"
                            value="${item.mrf_id}">
                     ${item.mrf_id}
                 </label>
             `;
-
+      }
     });
 
     mrf_ids += `</div>`;
@@ -1210,23 +1376,224 @@ function get_all_internal_godown() {
 
 }
 
+
+function get_mrf_to_map(part_id) {
+
+  $.ajax({
+    url: "php/get_mrf_to_map.php",
+    type: "GET",
+    dataType: "json",
+    data: {
+      part_id: part_id
+    },
+
+    success: function (response) {
+
+      console.log(response);
+
+      $("#mrf_status_tbody").empty();
+
+      if (!Array.isArray(response) || response.length === 0) {
+
+        $("#mrf_status_tbody").append(`
+                    <tr>
+                        <td colspan="7" class="text-center">
+                            No MRF has available quantity.
+                        </td>
+                    </tr>
+                `);
+
+        return;
+      }
+
+      // Group MRF records by mrf_request_id
+      let groupedRequests = {};
+
+      response.forEach(function (obj) {
+
+        let request_id = parseInt(obj.mrf_request_id) || 0;
+
+        if (!groupedRequests[request_id]) {
+
+          groupedRequests[request_id] = {
+            mrf_request_id: request_id,
+            part_id: obj.part_id,
+            req_qty: parseFloat(obj.req_qty) || 0,
+            request_balance: parseFloat(obj.request_balance) || 0,
+            mapped_details: obj.mapped_details || '',
+            mrf_list: []
+          };
+        }
+
+        // Add available MRFs under this request
+        groupedRequests[request_id].mrf_list.push({
+          mrf_id: parseInt(obj.mrf_id) || 0,
+
+          mrf_qty: parseFloat(obj.mrf_qty) || 0,
+          mrf_available_qty: parseFloat(obj.mrf_available_qty) || 0,
+
+          mrf_receive_qty: parseFloat(obj.mrf_receive_qty) || 0,
+
+          mrf_po_qty: obj.mrf_po_qty == null
+            ? null
+            : parseFloat(obj.mrf_po_qty),
+
+          mrf_batch_qty: parseFloat(obj.mrf_batch_qty) || 0,
+
+          dated: obj.dated || '-',
+
+          mapped_details: obj.mapped_details || 'No previous mapping'
+        });
+      });
+
+      let requests = Object.values(groupedRequests);
+
+      requests.forEach(function (obj, i) {
+
+        let request_id = obj.mrf_request_id;
+        let request_qty = obj.req_qty;
+        let request_balance = obj.request_balance;
+
+        // Build MRF select options
+        let mrf_options = `
+                    <option value="">Select MRF</option>
+                `;
+
+        obj.mrf_list.forEach(function (mrf) {
+
+          let max_allowed = Math.min(
+            mrf.mrf_available_qty,
+            request_balance
+          );
+
+          // Skip MRF if no available quantity
+          if (max_allowed <= 0) {
+            return;
+          }
+
+          let receive_qty = mrf.mrf_receive_qty;
+          let po_qty = mrf.mrf_po_qty;
+          let batch_qty = mrf.mrf_batch_qty;
+
+          // If PO is not created, received quantity
+          // must reach the batch quantity
+          if (batch_qty != null) {
+
+            if (po_qty != null && receive_qty >= po_qty) {
+              return;
+            }
+
+          }
+
+          mrf_options += `
+              <option
+                  value="${mrf.mrf_id}"
+                  data-mrf_qty="${mrf.mrf_qty}"
+                  data-mrf_available="${mrf.mrf_available_qty}"
+                  data-dated="${mrf.dated}"
+                  data-max_allowed="${max_allowed}"
+                  data-mapped_details="${mrf.mapped_details}">
+
+                  MRF ID: ${mrf.mrf_id}
+                  | Total Qty: ${mrf.mrf_qty}
+                  | Unmapped Qty: ${mrf.mrf_available_qty}
+                  | Date: ${mrf.dated}
+
+              </option>
+          `;
+        });
+
+        $("#mrf_status_tbody").append(`
+                    <tr
+                        data-mrf_req_id="${request_id}"
+                        data-part_id="${obj.part_id}">
+
+                        <td>${i + 1}</td>
+
+                        <td>
+                            <strong>Request ID: ${request_id}</strong>
+                        </td>
+
+                        <td>
+                            Request Qty: ${request_qty}
+                            <br>
+                            Request Balance: ${request_balance}
+                        </td>
+
+                        <td>
+                            <select class="form-select mrf_id_select">
+                                ${mrf_options}
+                            </select>
+                        </td>
+
+                        <td class="mrf_details">
+                            Select an MRF to view details.
+                        </td>
+
+                        <td>
+                            <input
+                                type="number"
+                                class="form-control mrf_req_qty"
+                                min="0"
+                                max="0"
+                                step="0.01"
+                                value="0"
+                                disabled>
+
+                            <small class="text-muted mrf_max_allowed">
+                                Maximum allowed: 0
+                            </small>
+                        </td>
+
+                        <td>
+                            <select class="form-select mrf_req_status">
+                                <option value="mrf_done">MRF Created</option>
+                                <option value="previous_order">Previously Ordered</option>
+                            </select>
+
+                            <input
+                                type="text"
+                                class="form-control mrf_req_reason mt-2"
+                                placeholder="Enter reason (optional)">
+
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-success mt-2 mrf_req_submit"
+                                data-part_id="${obj.part_id}"
+                                data-mrf_req_id="${request_id}">
+                                Submit
+                            </button>
+                        </td>
+
+                    </tr>
+                `);
+      });
+    },
+
+    error: function (xhr) {
+      console.error(xhr.responseText);
+    }
+  });
+}
+
+
 async function get_mrf_request() {
 
   $.ajax({
     url: "php/get_mrf_request.php",
     type: "GET",
+    dataType: "json",
+
     success: async function (response) {
 
-      if (response.trim() == "error") return;
+      $("#system_request_tbody").empty();
 
-      $('#system_request_tbody').empty();
+      if (!Array.isArray(response) || response.length === 0) {
 
-      if (response.trim() == "0 result") {
-
-        $('#system_request_tbody').append(`
+        $("#system_request_tbody").append(`
                     <tr>
-                        <td colspan="6" class="text-center">
-                            No Request Found. Enjoy Your day 😁!
+                        <td colspan="5" class="text-center">
+                            No Request Found.
                         </td>
                     </tr>
                 `);
@@ -1236,33 +1603,35 @@ async function get_mrf_request() {
 
       $("#system_requestModal").modal("show");
 
-      var obj = JSON.parse(response);
+      for (let i = 0; i < response.length; i++) {
 
-      for (let i = 0; i < obj.length; i++) {
+        let obj = response[i];
 
-        let mrf_html = await get_material_request_form_parts_search_mrf_id(obj[i].part_id);
+        let mrf_html =
+          await get_material_request_form_parts_search_mrf_id(
+            obj.part_id
+          );
 
-        $('#system_request_tbody').append(`
-                    <tr data-part_name="${obj[i].part_name}"
-                        data-part_id="${obj[i].part_id}">
+        $("#system_request_tbody").append(`
+                    <tr
+                        data-part_name="${obj.part_name}"
+                        data-part_id="${obj.part_id}">
 
                         <td>${i + 1}</td>
-                        <td>${obj[i].part_name}</td>
-                        <td>${obj[i].total_qty}</td>
 
-                        <td>
-                            <select class="form-select req_status">
-                                <option selected disabled value="">Status</option>
-                                <option value="mrf_done">MRF Created</option>
-                                <option value="previous_order">Previously Order</option>
-                            </select>
-                        </td>
+                        <td>${obj.part_name}</td>
+
+                        <td>${obj.total_qty}</td>
 
                         <td>${mrf_html}</td>
 
                         <td>
-                            <button class="btn btn-sm btn-primary" value="${obj[i].part_id}">
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-primary">
+
                                 <i class="fa-regular fa-circle-check"></i>
+
                             </button>
                         </td>
 
@@ -1271,6 +1640,7 @@ async function get_mrf_request() {
       }
 
     },
+
     error: function (xhr) {
       console.error(xhr.responseText);
     }
@@ -1278,41 +1648,99 @@ async function get_mrf_request() {
 
 }
 
-function update_mrf_request(part_id, status, mrf_id) {
-  console.log(part_id, status, mrf_id);
+// function update_mrf_request(part_id, mrf_id_details, mrf_req_id) {
+//   console.log(part_id, mrf_id_details, mrf_req_id);
 
+
+//   $.ajax({
+//     url: "php/update_mrf_request.php",
+//     type: "post", //send it through get method
+//     data: {
+//       part_id: part_id,
+//       mrf_id: JSON.stringify(mrf_id_details),
+//       mrf_req_id: mrf_req_id
+
+//     },
+//     success: function (response) {
+
+//       console.log(response);
+
+//       if (response.trim() == "ok") {
+//         window.location.reload()
+//       }
+
+
+
+
+
+//     },
+//     error: function (xhr) {
+//       //Do Something to handle error
+//     }
+//   });
+
+
+
+
+// }
+
+function update_mrf_request(part_id, mrf_id_details, emp_id) {
+
+  console.log("Updating MRF request with part_id:", part_id, "mrf_id_details:", mrf_id_details, "emp_id:", emp_id);
 
   $.ajax({
+
     url: "php/update_mrf_request.php",
-    type: "post", //send it through get method
+
+    type: "POST",
+
+    dataType: "json",
+
     data: {
       part_id: part_id,
-      status: status,
-      mrf_id: mrf_id
-
+      mrf_details: JSON.stringify(mrf_id_details),
+      emp_id: emp_id
     },
+
     success: function (response) {
 
       console.log(response);
 
-      if (response.trim() == "ok") {
-        window.location.reload()
+      if (response.status === "ok") {
+
+        salert(
+          "Success",
+          "MRF mapping updated successfully!",
+          "success"
+        );
+
+        get_mrf_to_map(part_id);
+        get_mrf_request();
+
+      } else {
+
+        salert(
+          "Error",
+          response.message || "Unable to update MRF request.",
+          "error"
+        );
       }
-
-
-
-
-
     },
+
     error: function (xhr) {
-      //Do Something to handle error
+
+      console.error(xhr.responseText);
+
+      salert(
+        "Error",
+        xhr.responseJSON?.message ||
+        "Something went wrong while updating MRF request.",
+        "error"
+      );
     }
   });
-
-
-
-
 }
+
 
 function insert_material_request_form() {
   $("#stock_table_body tr").each(function () {

@@ -133,6 +133,7 @@ $(document).ready(function () {
 
   $("#add_new_product_modal").modal("show");
   check_login();
+  get_banks();
 
   $("#unamed").text(localStorage.getItem("ls_uname"))
   get_jaysan_final_product()
@@ -260,6 +261,7 @@ $(document).ready(function () {
           }
           if (cus_id !== '' || cus_id !== null || cus_id !== undefined) {
             get_sales_advance(cus_id);
+            get_banks();
           }
         },
         //display no result 
@@ -308,6 +310,7 @@ $(document).ready(function () {
           }
           if (cus_id !== '' || cus_id !== null || cus_id !== undefined) {
             get_sales_advance(cus_id);
+            get_banks();
           }
         },
         //display no result 
@@ -433,6 +436,7 @@ $(document).ready(function () {
       var cus_id = $(this).data("cus_id");
       $("#payment_add_btn_m").data("cus_id", cus_id);
       get_sales_advance_m($(this).data("cus_id"));
+      get_banks_m();
       setTimeout(function () {
 
         get_jaysan_sales_payment_m(oid)
@@ -530,6 +534,7 @@ $(document).ready(function () {
       get_sales_advance_m($(this).data("cus_id"));
       setTimeout(function () {
 
+      get_banks_m();
         get_jaysan_sales_payment_m(oid)
       }, 1000);
     }
@@ -963,13 +968,52 @@ $(document).ready(function () {
     $("#payment_add_btn").addClass("d-none");
     var row = $(this).closest("tr");
 
-    var d = new Date(row.find("td").eq(5).text());
-    var ddd = d.toISOString().slice(0, 16);
+    var dateText = row.find("td").eq(5).text().trim();
+
+    var ddd = "";
+
+    if (dateText) {
+
+      var match = dateText.match(
+        /^(\d{4})-(\d{2})-(\d{2})\s+(\d{1,2}):(\d{2})\s*(AM|PM)$/i
+      );
+
+      if (match) {
+
+        var year = match[1];
+        var month = match[2];
+        var day = match[3];
+
+        var hours = parseInt(match[4], 10);
+        var minutes = match[5];
+        var period = match[6].toUpperCase();
+
+        // Convert 12-hour format to 24-hour format
+        if (period === "PM" && hours !== 12) {
+          hours += 12;
+        } else if (period === "AM" && hours === 12) {
+          hours = 0;
+        }
+
+        ddd = year + "-" + month + "-" + day + "T" +
+          String(hours).padStart(2, "0") + ":" + minutes;
+
+      } else {
+        console.error("Invalid date format:", dateText);
+      }
+    }
+
+    $("#amount").val(row.find("td").eq(3).text()).data({
+      "payment_id": $(this).val(),
+      "oid": $(this).data("oid")
+    });
+
     //console.logd, ddd);
     $("#amount").val(row.find("td").eq(3).text()).data({ "payment_id": $(this).val(), "oid": $(this).data("oid") });
     $("#payment_date").val(ddd);
     $("#ref_no").val(row.find("td").eq(1).text());
     $("#utr_no").val(row.find("td").eq(2).text());
+    $("#godown_bank").val(row.data("bank_id"));
 
 
 
@@ -987,14 +1031,15 @@ $(document).ready(function () {
     if (
       !amount || amount <= 0 ||
       !utr ||
-      !paymentId || paymentId <= 0
+      !paymentId || paymentId <= 0 ||
+      !$("#godown_bank").val()
     ) {
       salert("Warning", "Data missing, try later", "warning");
       return;
 
     }
     else {
-      update_jaysan_payment1(amount, $("#payment_date").val(), $("#ref_no").val(), utr, paymentId, $("#amount").data("oid"));
+      update_jaysan_payment1(amount, $("#payment_date").val(), $("#ref_no").val(), utr, paymentId, $("#amount").data("oid"), $("#godown_bank").val());
     }
   })
   $("#payment_cancel_btn").on("click", function () {
@@ -1147,6 +1192,8 @@ $(document).ready(function () {
     var oid = $(this).data("oid");
     var advance_id = $("#amount").data("advance_id");
     var payment_id = $("#amount").data("payment_id");
+    var bank_id = $("#godown_bank").val();
+
     $("#amount").prop("disabled", false);
 
     if ($('#amount').val() != "" && $('#payment_date').val() != "" && $('#ref_no').val() != "" && $('#utr_no').val() != "" && edit_sec == 0) {
@@ -1168,7 +1215,7 @@ $(document).ready(function () {
       $("#total_payment").data("paid_amt", t_p);
 
       var len = $('#payment_table tr').length + 1
-      $('#payment_table').append("<tr class='small'> <td>" + len + "</td> <td>" + $('#ref_no').val() + "</td> <td>" + $('#utr_no').val() + "</td> <td>" + $('#amount').val() + "</td> <td data-advance_id=" + $('#amount').data("advance_id") + ">" + $('#extra_payment').val() + "</td> <td>" + $('#payment_date').val() + "</td> <td><button class='btn btn-outline-danger btn-sm border-0' type='button' id='fa-trash'><i class='fa fa-trash' aria-hidden='true'></i></button></td> </tr>")
+      $('#payment_table').append("<tr class='small' data-bank_id='" + $('#godown_bank').val() + "'> <td>" + len + "</td> <td>" + $('#ref_no').val() + "</td> <td>" + $('#utr_no').val() + "</td> <td>" + $('#amount').val() + "</td> <td data-advance_id=" + $('#amount').data("advance_id") + ">" + $('#extra_payment').val() + "</td> <td>" + $('#payment_date').val() + "</td> <td><button class='btn btn-outline-danger btn-sm border-0' type='button' id='fa-trash'><i class='fa fa-trash' aria-hidden='true'></i></button></td> </tr>")
 
       $('#ref_no').val("")
       $('#utr_no').val("")
@@ -1201,7 +1248,11 @@ $(document).ready(function () {
         insert_sale_payment_advance(payment_id, advance_id, $('#amount').val(), oid, cus_id);
       }
       else {
-        update_sales_pay($('#amount').val(), $('#payment_date').val(), oid, $('#ref_no').val(), $('#utr_no').val(), cus_id, $('#extra_payment').val())
+        if (bank_id === undefined || bank_id === 'null' || bank_id === "") {
+          salert("Warning", "Please select a bank", "warning");
+          return;
+        }
+        update_sales_pay($('#amount').val(), $('#payment_date').val(), oid, $('#ref_no').val(), $('#utr_no').val(), cus_id, $('#extra_payment').val(), bank_id)
 
       }
 
@@ -1225,13 +1276,18 @@ $(document).ready(function () {
     var cus_id = $(this).data("cus_id");
     var advance_id = $("#amount_m").data("advance_id");
     var payment_id = $("#amount_m").data("payment_id");
+    var bank_id = $("#godown_bank_m").val();
+
     if (advance_id !== undefined && advance_id !== 'null' && advance_id !== "" && payment_id !== undefined && payment_id !== 'null' && payment_id !== "") {
       console.log(cus_id);
-      alert()
       insert_sale_payment_advance(payment_id, advance_id, $('#amount_m').val(), oid, cus_id);
     }
     else {
-      insert_sales_pay(cus_id)
+      if (bank_id === undefined || bank_id === 'null' || bank_id === "") {
+        salert("Warning", "Please select a bank", "warning");
+        return;
+      }
+      insert_sales_pay(cus_id, bank_id)
     }
   });
 
@@ -1663,6 +1719,7 @@ $(document).ready(function () {
     var payment_date = $(this).data("payment_date");
     var advance_id = $(this).data("advance_id");
     var payment_id = $(this).data("payment_id");
+    var bank_id = $(this).data("bank_id");
 
     var total_balance_amt = $("#total_balance_amount").text();
     var amt_enter = 0;
@@ -1681,6 +1738,7 @@ $(document).ready(function () {
     $("#payment_date").val(payment_date);
     $("#ref_no").val(ref_no);
     $("#utr_no").val(utr_no);
+    $("#bank_id").val(bank_id);
 
   })
 
@@ -1693,6 +1751,7 @@ $(document).ready(function () {
     var payment_date = $(this).data("payment_date");
     var advance_id = $(this).data("advance_id");
     var payment_id = $(this).data("payment_id");
+    var bank_id = $(this).data("bank_id");
 
     var total_balance_amt = $("#total_balance_amount_m").text();
     var amt_enter = 0;
@@ -1711,6 +1770,7 @@ $(document).ready(function () {
     $("#payment_date_m").val(payment_date);
     $("#ref_no_m").val(ref_no);
     $("#utr_no_m").val(utr_no);
+    $("#bank_id_m").val(bank_id);
 
   })
 
@@ -2197,7 +2257,7 @@ function get_sales_advance(cus_id) {
     },
     success: function (response) {
 
-      //console.log
+      console.log(response)
 
       if (response.trim() != "error") {
         $("#advance_payment_tbody").empty();
@@ -2209,7 +2269,7 @@ function get_sales_advance(cus_id) {
           obj.forEach(function (obj) {
             count += 1;
 
-            $("#advance_payment_tbody").append(`<tr data-advance_id='${obj.advance_id}' data-cus_id='${cus_id}' data-payment_id='${obj.payment_id}' data-ref_no='${obj.ref_no}' data-payment_date='${obj.payment_date}' style='font-size: 10px'><td>${count}</td><td>${obj.utr_no}</td><td>${obj.balance_amount}</td></tr>`)
+            $("#advance_payment_tbody").append(`<tr data-bank_id='${obj.bank_id}' data-advance_id='${obj.advance_id}' data-cus_id='${cus_id}' data-payment_id='${obj.payment_id}' data-ref_no='${obj.ref_no}' data-payment_date='${obj.payment_date}' style='font-size: 10px'><td>${count}</td><td>${obj.utr_no}</td><td>${obj.balance_amount}</td></tr>`)
           });
 
         }
@@ -2260,7 +2320,7 @@ function get_sales_advance_m(cus_id) {
             count += 1;
 
 
-            $("#advance_payment_tbody_m").append(`<tr data-advance_id='${obj.advance_id}' data-payment_id='${obj.payment_id}' data-ref_no='${obj.ref_no}' data-payment_date='${obj.payment_date}' style='font-size: 10px'><td>${count}</td><td>${obj.utr_no}</td><td>${obj.balance_amount}</td></tr>`)
+            $("#advance_payment_tbody_m").append(`<tr data-bank_id='${obj.bank_id}' data-advance_id='${obj.advance_id}' data-payment_id='${obj.payment_id}' data-ref_no='${obj.ref_no}' data-payment_date='${obj.payment_date}' style='font-size: 10px'><td>${count}</td><td>${obj.utr_no}</td><td>${obj.balance_amount}</td></tr>`)
           });
 
         }
@@ -2439,7 +2499,8 @@ function e_delete_sales_pay(advance_id, oid) {
       if (response.toString().includes("ok")) {
 
         shw_toast("Success", "Payment Deleted ", "success")
-        get_sales_advance(cus_id)
+        get_sales_advance(cus_id);
+        get_banks();
         get_jaysan_sales_product(oid)
 
       }
@@ -2482,8 +2543,9 @@ function na_delete_sales_pay(payment_id, oid) {
         console.log("f");
 
         shw_toast("Success", "Payment Deleted ", "success")
-        get_sales_advance(cus_id)
-        get_jaysan_sales_payment(oid)
+        get_sales_advance(cus_id);
+        get_banks();
+        get_jaysan_sales_payment(oid);
 
       }
 
@@ -2523,9 +2585,9 @@ function delete_sales_pay(advance_id, oid) {
       if (response.toString().includes("ok")) {
 
         shw_toast("Success", "Payment Deleted ", "success")
-        get_sales_advance_m(cus_id)
-
-        get_jaysan_sales_payment_m(oid)
+        get_sales_advance_m(cus_id);
+        get_banks_m();
+        get_jaysan_sales_payment_m(oid);
 
 
       }
@@ -2566,7 +2628,8 @@ function na_delete_sales_pay_m(payment_id, oid) {
       if (response.includes("ok")) {
 
         shw_toast("Success", "Payment Deleted ", "success")
-        get_sales_advance_m(cus_id)
+        get_sales_advance_m(cus_id);
+        get_banks_m();
 
         get_jaysan_sales_payment_m(oid)
 
@@ -2589,7 +2652,7 @@ function na_delete_sales_pay_m(payment_id, oid) {
 }
 
 
-function insert_sales_pay(cus_id) {
+function insert_sales_pay(cus_id, bank_id) {
 
   $.ajax({
     url: "php/insert_sales_payment.php",
@@ -2602,6 +2665,7 @@ function insert_sales_pay(cus_id) {
       payment_date: $('#payment_date_m').val(),
       advance_deposite: $("#extra_payment_m").val() ?? 0,
       customer_id: cus_id,
+      bank_id: bank_id,
 
     },
     success: function (response) {
@@ -2617,6 +2681,7 @@ function insert_sales_pay(cus_id) {
         $("#extra_payment_m").val(0)
         shw_toast("Success", "Payment Added", "success")
         get_sales_advance_m(cus_id)
+        get_banks_m();
         get_jaysan_sales_payment_m(oid)
 
 
@@ -2692,7 +2757,7 @@ function insert_sale_payment_advance(payment_id, advance_id, amount, oid, cus_id
 
 }
 
-function update_sales_pay(amount, payment_date, oid, ref_no, utr_no, customer_id, advance_deposite) {
+function update_sales_pay(amount, payment_date, oid, ref_no, utr_no, customer_id, advance_deposite, bank_id) {
   $.ajax({
     url: "php/insert_sales_payment.php",
     type: "post", //send it through get method
@@ -2703,6 +2768,7 @@ function update_sales_pay(amount, payment_date, oid, ref_no, utr_no, customer_id
       amount: amount,
       payment_date: payment_date,
       advance_deposite: advance_deposite ?? 0,
+      bank_id: bank_id,
       customer_id: customer_id,
 
     },
@@ -2723,6 +2789,7 @@ function update_sales_pay(amount, payment_date, oid, ref_no, utr_no, customer_id
         get_jaysan_sales_payment_m(oid)
 
         get_sales_advance_m(cus_id)
+        get_banks_m();
 
 
 
@@ -2743,7 +2810,7 @@ function update_sales_pay(amount, payment_date, oid, ref_no, utr_no, customer_id
 
 }
 
-function update_jaysan_payment1(amount, payment_date, ref_no, utr_no, payment_id, oid) {
+function update_jaysan_payment1(amount, payment_date, ref_no, utr_no, payment_id, oid, bank_id) {
   $.ajax({
     url: "php/update_jaysan_payment1.php",
     type: "post", //send it through get method
@@ -2753,7 +2820,7 @@ function update_jaysan_payment1(amount, payment_date, ref_no, utr_no, payment_id
       amount: amount,
       pay_date: payment_date,
       payment_id: payment_id,
-
+      bank_id: bank_id
     },
     success: function (response) {
 
@@ -4892,8 +4959,9 @@ function get_sales_order_single(oid) {
 
           show_product_details_card()
 
-          get_sales_advance(cus_id)
-          get_jaysan_sales_product(oid)
+          get_sales_advance(cus_id);
+          get_banks();
+          get_jaysan_sales_product(oid);
           // get_jaysan_sales_payment(oid)
           // get_sale_order_spares(oid)
 
@@ -5007,8 +5075,9 @@ function get_req_order_single(oid) {
           })
 
           show_product_details_card()
-          get_sales_advance(cus_id)
-          get_jaysan_sales_product(oid)
+          get_sales_advance(cus_id);
+          get_banks();
+          get_jaysan_sales_product(oid);
         }
         else {
           // $("#@id@") .append("<td colspan='0' scope='col'>No Data</td>");
@@ -5060,14 +5129,14 @@ function get_jaysan_sales_payment(oid) {
               count = count + 1;
               let formattedDate = formatDateTime(payment.payment_date);
 
-              $('#payment_table').append("<tr class='small'> <td>" + count + "</td> <td  contenteditable=\"true\">" + payment.ref_no + "</td><td contenteditable=\"true\">" + payment.utr_no + "</td> <td>" + payment.amount + "</td> <td>" + 0 + "</td><td>" + formattedDate + "</td> <td><button class='btn btn-outline-warning btn-sm border-0 fa_edit' type='button' value='" + payment.payment_id + "' data-oid='" + obj.oid + "' id='fa_edit'><i class='fa fa-edit' aria-hidden='true'></i></button><button class='btn btn-outline-danger btn-sm border-0' type='button' value='" + obj.oid + "' data-payment_id='" + payment.payment_id + "' id='fa-trash'><i class='fa fa-trash' aria-hidden='true'></i></button></td> </tr>")
+              $('#payment_table').append("<tr class='small' data-bank_id='" + payment.bank_id + "'> <td>" + count + "</td> <td  contenteditable=\"true\">" + payment.ref_no + "</td><td contenteditable=\"true\">" + payment.utr_no + "</td> <td>" + payment.amount + "</td> <td>" + 0 + "</td><td>" + formattedDate + "</td> <td><button class='btn btn-outline-warning btn-sm border-0 fa_edit' type='button' value='" + payment.payment_id + "' data-oid='" + obj.oid + "' id='fa_edit'><i class='fa fa-edit' aria-hidden='true'></i></button><button class='btn btn-outline-danger btn-sm border-0' type='button' value='" + obj.oid + "' data-payment_id='" + payment.payment_id + "' id='fa-trash'><i class='fa fa-trash' aria-hidden='true'></i></button></td> </tr>")
               total_amount += Number(payment.amount)
             });
 
             var advance_taken_details = obj.advance_taken_details ? JSON.parse(obj.advance_taken_details) : [];
             advance_taken_details.forEach(function (advance) {
               count = count + 1;
-              $('#payment_table').append("<tr class='small'> <td>" + count + "</td> <td  contenteditable=\"true\">" + advance.ref_no + "</td><td contenteditable=\"true\">" + advance.utr_no + "</td> <td>" + advance.advance_taken + "</td> <td>" + 0 + "</td><td>" + advance.payment_date + "</td> <td class=''><button class='btn btn-outline-danger btn-sm border-0' type='button' value='" + obj.oid + "' data-advance_id='" + advance.advance_id + "' id='fa-trash'><i class='fa fa-trash' aria-hidden='true'></i></button></td> </td> </tr>")
+              $('#payment_table').append("<tr class='small' data-bank_id='" + advance.bank_id + "'> <td>" + count + "</td> <td  contenteditable=\"true\">" + advance.ref_no + "</td><td contenteditable=\"true\">" + advance.utr_no + "</td> <td>" + advance.advance_taken + "</td> <td>" + 0 + "</td><td>" + advance.payment_date + "</td> <td class=''><button class='btn btn-outline-danger btn-sm border-0' type='button' value='" + obj.oid + "' data-advance_id='" + advance.advance_id + "' id='fa-trash'><i class='fa fa-trash' aria-hidden='true'></i></button></td> </td> </tr>")
               total_amount += Number(advance.advance_taken)
             });
 
@@ -5184,14 +5253,14 @@ function get_jaysan_sales_payment_m(oid) {
                 sts = "<i class='fa-solid fa-hourglass-half'></i>"
               let formattedDate = formatDateTime(payment.payment_date);
               count = count + 1;
-              $('#payment_table_m').append("<tr class='small'> <td>" + count + "</td> <td  contenteditable=\"true\" style='width: 10%'>" + payment.ref_no + "</td> <td  contenteditable=\"true\">" + payment.utr_no + "</td> <td>" + payment.amount + "</td> <td>" + formattedDate + "</td><td>" + sts + "</td><td><button value  = '" + obj.oid + "' data-payment_id='" + payment.payment_id + "' class='btn btn-outline-danger btn-sm border-0' type='button' id='fa-trash'><i class='fa fa-trash' aria-hidden='true'></i></button></td> </tr>")
+              $('#payment_table_m').append("<tr class='small' data-bank_id='" + payment.bank_id + "'> <td>" + count + "</td> <td  contenteditable=\"true\" style='width: 10%'>" + payment.ref_no + "</td> <td  contenteditable=\"true\">" + payment.utr_no + "</td> <td>" + payment.amount + "</td> <td>" + formattedDate + "</td><td>" + sts + "</td><td><button value  = '" + obj.oid + "' data-payment_id='" + payment.payment_id + "' class='btn btn-outline-danger btn-sm border-0' type='button' id='fa-trash'><i class='fa fa-trash' aria-hidden='true'></i></button></td> </tr>")
               total_amount = total_amount + Number(payment.amount)
             });
 
             var advance_taken_details = obj.advance_taken_details ? JSON.parse(obj.advance_taken_details) : [];
             advance_taken_details.forEach(function (advance) {
               count = count + 1;
-              $('#payment_table_m').append("<tr class='small'> <td>" + count + "</td> <td  contenteditable=\"true\">" + advance.ref_no + "</td><td contenteditable=\"true\">" + advance.utr_no + "</td> <td>" + advance.advance_taken + "</td> <td>" + advance.payment_date + "</td> <td></td><td class=''><button value  = '" + obj.oid + "' data-advance_id='" + advance.advance_id + "' class='btn btn-outline-danger btn-sm border-0' type='button' id='fa-trash'><i class='fa fa-trash' aria-hidden='true'></i></button></td> </tr>")
+              $('#payment_table_m').append("<tr class='small' data-bank_id='" + advance.bank_id + "'> <td>" + count + "</td> <td  contenteditable=\"true\">" + advance.ref_no + "</td><td contenteditable=\"true\">" + advance.utr_no + "</td> <td>" + advance.advance_taken + "</td> <td>" + advance.payment_date + "</td> <td></td><td class=''><button value  = '" + obj.oid + "' data-advance_id='" + advance.advance_id + "' class='btn btn-outline-danger btn-sm border-0' type='button' id='fa-trash'><i class='fa fa-trash' aria-hidden='true'></i></button></td> </tr>")
               total_amount += Number(advance.advance_taken)
             });
 
@@ -5256,11 +5325,12 @@ function get_sale_order_spares(oid) {
     type: "get", //send it through get method
     data: {
 
-      oid: oid
+      oid: oid,
+      qid: ''
 
     },
     success: function (response) {
-      //console.log
+      console.log(response)
 
       $('#spare_tbody').empty()
       if (response.trim() != "error") {
@@ -5535,7 +5605,8 @@ function insert_sales_order_form() {
         var utr_no = $(this).find('td:eq(2)').text();
         var amount = $(this).find('td:eq(3)').text();
         var payment_date = $(this).find('td:eq(5)').text();
-        paymentDetails.push({ ref_no: ref_no, amount: amount, payment_date: payment_date, utr_no: utr_no });
+        var bank_id = $(this).data("bank_id");
+        paymentDetails.push({ ref_no: ref_no, amount: amount, payment_date: payment_date, utr_no: utr_no, bank_id: bank_id });
       }
     });
 
@@ -5547,7 +5618,8 @@ function insert_sales_order_form() {
       ref_no: "Requirement Order",
       amount: 0,
       payment_date: currentDate,
-      utr_no: currentDate.toString()
+      utr_no: currentDate.toString(),
+      bank_id: null
     });
   }
 
@@ -6123,7 +6195,115 @@ function get_jaysan_final_product() {
 
 }
 
+function get_banks(empId) {
 
+  $.ajax({
+    url: "php/get_bank_details.php",
+    type: "POST",
+    dataType: "json",
+
+    data: {
+      emp_id: empId
+    },
+
+    success: function (response) {
+
+      if (response.status !== "success") {
+        salert("Error", response.message, "error");
+        return;
+      }
+
+      $("#godown_bank").empty();
+
+      let count = 0;
+
+      if (response.data.length === 0) {
+
+        $("#godown_bank").html(`
+                    <option value="">No bank details found</option>
+                `);
+
+        return;
+      }
+
+      $("#godown_bank").append(`
+                    <option value="">Select Bank</option>
+                `);
+
+      response.data.forEach(function (obj) {
+
+        count++;
+
+
+        $("#godown_bank").append(`
+                    <option value="${obj.id}">${obj.bank_reference_name} - ${obj.account_number}</option>
+                `);
+
+      });
+
+    },
+
+    error: function (xhr) {
+      console.log(xhr.responseText);
+      salert("Error", "Unable to fetch bank details.", "error");
+    }
+  });
+}
+
+function get_banks_m(empId) {
+
+  $.ajax({
+    url: "php/get_bank_details.php",
+    type: "POST",
+    dataType: "json",
+
+    data: {
+      emp_id: empId
+    },
+
+    success: function (response) {
+
+      if (response.status !== "success") {
+        salert("Error", response.message, "error");
+        return;
+      }
+
+      $("#godown_bank_m").empty();
+
+      let count = 0;
+
+      if (response.data.length === 0) {
+
+        $("#godown_bank_m").html(`
+                    <option value="">No bank details found</option>
+                `);
+
+        return;
+      }
+
+      $("#godown_bank_m").html(`
+                    <option value="">Select Bank</option>
+                `);
+
+      response.data.forEach(function (obj) {
+
+        count++;
+
+
+        $("#godown_bank_m").append(`
+                    <option value="${obj.id}">${obj.bank_reference_name} - ${obj.account_number}</option>
+                `);
+
+      });
+
+    },
+
+    error: function (xhr) {
+      console.log(xhr.responseText);
+      salert("Error", "Unable to fetch bank details.", "error");
+    }
+  });
+}
 
 
 function convertToRupeesWords(num) {

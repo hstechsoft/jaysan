@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
+    <!-- bootsttrap icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.3.0/font/bootstrap-icons.css">
+    <title>Document</title>
+
+    <!-- external css -->
+    <link rel="stylesheet" type="text/css" href="style.css">
+
+    <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/smoothness/jquery-ui.css">
+
+
+    <style>
+        #parcel_types_tbody td,
+        #parcel_names_tbody td,
+        #parcel_services_tbody td {
+            vertical-align: middle;
+        }
+
+        #parcel_types_tbody tr:hover,
+        #parcel_names_tbody tr:hover,
+        #parcel_services_tbody tr:hover {
+            background-color: #f8faff;
+        }
+
+        .card .table thead th {
+            white-space: nowrap;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .card .table tbody td {
+            font-size: 12px;
+        }
+
+        .card .btn-sm {
+            border-radius: 5px;
+        }
+    </style>
+
+
+</head>
+
+<body>
+    <section>
+
+    </section>
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="myToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header ">
+                <strong class="me-auto toast-title">Toast Title</strong>
+                <small class="text-muted">Just now</small>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body toast-description">
+                Hello, this is a Bootstrap toast message!
+            </div>
+        </div>
+    </div>
+    <section id="menu_bar"></section>
+    <div class="container-fluid " style="height: 100%; overflow-y: auto;">
+        <!-- top bar -->
+
+
+
+
+
+
+
+
+
+        <div class="page-wrapper  mt-5 mt-md-0">
+
+            <!-- Bank Details Card -->
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                    <div>
+                        <h6 class="mb-1 fw-semibold">
+                            <i class="fa-solid fa-boxes-stacked text-primary me-2"></i>
+                            Parcel Management
+                        </h6>
+                        <small class="text-muted">Manage parcel types, courier names and service details</small>
+                    </div>
+                    <div>
+                        <button class="btn btn-sm btn-outline-secondary" type="button"
+                            onclick="window.open('creditors.html', '_blank')">
+                            <i class="fa-solid fa-user me-1"></i> Parcel Names
+                        </button>
+                        <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="modal"
+                            data-bs-target="#addareaModal">
+                            <i class="fa-solid fa-location-dot me-1"></i> Manage Areas
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <div class="row g-3">
+
+                        <!-- Parcel Type -->
+                        <div class="col-12 col-lg-4">
+                            <div class="border rounded-3 h-100">
+                                <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-0 fw-semibold">Parcel Types</h6>
+                                        <small class="text-muted">Courier, Cargo, Transport...</small>
+                                    </div>
+                                    <span class="badge text-bg-primary" id="type_count">0</span>
+                                </div>
+
+                                <div class="p-3">
+                                    <input type="hidden" id="parcel_type_id">
+                                    <select class="form-select form-select-sm mt-2" id="parcel_type_status">
+                                        <option value="Active">Active</option>
+                                        <option value="Inactive">Inactive</option>
+                                    </select>
+                                    <label class="form-label small fw-semibold">Parcel Type</label>
+                                    <input type="text" class="form-control" id="parcel_type"
+                                        placeholder="Enter parcel type">
+
+                                    <div class="d-flex  justify-content-between">
+                                        <button class="btn btn-sm btn-primary mt-1" type="button" id="saveParcelType">
+                                            <i class="fa fa-plus"></i> Save Parcel Type
+                                        </button>
+                                        <button class="btn btn-sm btn-secondary mt-1" type="button"
+                                            id="cancelParcelType">Cancel</button>
+                                    </div>
+                                </div>
+
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-hover align-middle mb-0 small">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th class="ps-3">#</th>
+                                                <th class="ps-3">Type</th>
+                                                <th>Status</th>
+                                                <th class="text-end pe-3">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="parcel_types_tbody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Parcel Name -->
+                        <div class="col-12 col-lg-4">
+                            <div class="border rounded-3 h-100">
+                                <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-0 fw-semibold">Parcel Names</h6>
+                                        <small class="text-muted">Courier or transport providers</small>
+                                    </div>
+                                    <span class="badge text-bg-primary" id="name_count">0</span>
+                                </div>
+
+                                <div class="p-3">
+                                    <input type="hidden" id="parcel_name_id">
+
+                                    <div class="d-flex justify-content-between  ">
+                                        <select class="form-select form-select-sm mb-2" id="name_status">
+                                            <option value="Active">Active</option>
+                                            <option value="Inactive">Inactive</option>
+                                        </select>
+                                        <select class="form-select form-select-sm mb-2" id="name_parcel_type_id">
+                                            <option value="">Select parcel type</option>
+                                        </select>
+                                    </div>
+
+                                    <label class="form-label small fw-semibold">Parcel Name</label>
+                                    <input type="text" class="form-control" id="parcel_name"
+                                        placeholder="Enter parcel name">
+
+                                    <label class="form-label small fw-semibold mt-2">End Time (optional)</label>
+                                    <input type="time" class="form-control form-control-sm" id="parcel_name_endTime">
+
+                                    <div class="d-flex justify-content-between">
+
+                                        <button class="btn btn-sm btn-primary mt-1" type="button" id="saveParcelName">
+                                            <i class="fa fa-plus"></i> Save Parcel Name
+                                        </button>
+                                        <button class="btn btn-sm btn-secondary mt-1" type="button"
+                                            id="cancelParcelName">Cancel</button>
+                                    </div>
+                                </div>
+
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-hover align-middle mb-0 small">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th class="ps-3">#</th>
+                                                <th class="ps-3">Parcel Name</th>
+                                                <th>Status</th>
+                                                <th class="text-end pe-3">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="parcel_names_tbody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Parcel Services -->
+                        <div class="col-12 col-lg-4">
+                            <div class="border rounded-3 h-100">
+                                <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-0 fw-semibold">Parcel Services</h6>
+                                        <small class="text-muted">Office and contact details</small>
+                                    </div>
+                                    <span class="badge text-bg-primary" id="service_count">0</span>
+                                </div>
+
+                                <div class="p-3">
+                                    <input type="hidden" id="parcel_service_id">
+
+                                    <select class="form-select form-select-sm mb-2" id="service_status">
+                                        <option value="Active">Active</option>
+                                        <option value="Inactive">Inactive</option>
+                                    </select>
+                                    <div class="d-flex justify-content-between">
+                                        <select class="form-select form-select-sm mb-2" id="service_parcel_type_id">
+                                            <option value="">Select parcel type</option>
+                                        </select>
+                                        <select class="form-select form-select-sm mb-2" id="service_parcel_name_id">
+                                            <option value="">Select parcel name</option>
+                                        </select>
+                                    </div>
+
+                                    <label class="form-label small fw-semibold">Service Name</label>
+                                    <input type="text" class="form-control form-control-sm mb-2" id="parcel_service"
+                                        placeholder="Enter service name">
+
+                                    <label class="form-label small fw-semibold">Office Location</label>
+                                    <input type="text" class="form-control form-control-sm mb-2"
+                                        id="parcel_service_office_location" placeholder="Enter office location">
+
+
+                                    <div class="d-flex justify-content-between">
+                                        <div class="me-2">
+                                            <label class="form-label small fw-semibold">Office Phone</label>
+                                            <input type="text" class="form-control form-control-sm mb-2"
+                                                id="parcel_service_office_phone" placeholder="Enter phone number">
+
+                                        </div>
+                                        <div class="ms-2">
+                                            <label class="form-label small fw-semibold">End Time</label>
+                                            <input type="time" class="form-control form-control-sm mb-2"
+                                                id="parcel_service_endTime">
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex  justify-content-between">
+                                        <button class="btn btn-sm btn-primary" type="button" id="saveParcelService">
+                                            <i class="fa fa-plus me-1"></i> Save Service
+                                        </button>
+                                        <button class="btn btn-sm btn-secondary" type="button"
+                                            id="cancelParcelService">Cancel</button>
+                                    </div>
+                                </div>
+
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-hover align-middle mb-0 small">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th class="ps-3">#</th>
+                                                <th class="ps-3">Service</th>
+                                                <th>Status</th>
+                                                <th class="text-end pe-3">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="parcel_services_tbody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+
+
+        </div>
+
+
+        <!-- Add Area Modal -->
+        <div class="modal fade" id="addareaModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+            aria-labelledby="addareaModalLabel" aria-hidden="true">
+
+            <div class="modal-dialog modal-xl modal-dialog-centered">
+                <div class="modal-content border-0 shadow">
+
+                    <!-- Header -->
+                    <div class="modal-header py-2">
+                        <div>
+                            <h5 class="modal-title fw-semibold mb-0" id="addareaModalLabel">
+                                <i class="fa fa-map-marker-alt text-primary me-2"></i>
+                                Manage Areas
+                            </h5>
+                            <small class="text-muted">Manage states and their areas</small>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+
+                    <!-- Body -->
+                    <div class="modal-body p-3">
+
+                        <div class="row g-3">
+
+                            <!-- STATE SECTION -->
+                            <div class="col-md-4">
+                                <div class="card h-100 border">
+                                    <div class="card-header bg-light py-2">
+                                        <span class="fw-semibold">
+                                            <i class="fa fa-flag me-2 text-primary"></i> Country
+                                        </span>
+                                    </div>
+
+                                    <div class="card-body p-2">
+
+                                        <input type="hidden" id="country_id">
+
+                                        <label class="form-label small fw-semibold mb-1">Country Name</label>
+
+                                        <div class="input-group input-group-sm mb-2">
+                                            <input type="text" class="form-control" id="country_name"
+                                                placeholder="Enter country name">
+
+                                            <button type="button" class="btn btn-primary" id="addCountry">
+                                                <i class="fa fa-plus"></i> Add
+                                            </button>
+                                        </div>
+
+                                        <div class="d-flex gap-2 mb-3">
+                                            <select id="country_status" class="form-select form-select-sm">
+                                                <option value="Active" selected>Active</option>
+                                                <option value="Inactive">Inactive</option>
+                                            </select>
+
+                                            <button type="button" class="btn btn-secondary btn-sm" id="cancelCountry"
+                                                title="Cancel editing">
+                                                <i class="fa fa-times"></i>
+                                            </button>
+                                        </div>
+
+                                        <div class="table-responsive">
+                                            <table class="table table-sm table-bordered table-hover align-middle mb-0">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th width="35">#</th>
+                                                        <th>Country</th>
+                                                        <th width="75">Status</th>
+                                                        <th width="85" class="text-center">Action</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="country_list_tbody"></tbody>
+                                            </table>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- STATE SECTION -->
+                            <div class="col-md-4">
+                                <div class="card h-100 border">
+                                    <div class="card-header bg-light py-2">
+                                        <span class="fw-semibold">
+                                            <i class="fa fa-map me-2 text-primary"></i> States
+                                        </span>
+                                    </div>
+
+                                    <div class="card-body p-2">
+
+                                        <input type="hidden" id="state_id">
+
+                                        <label class="form-label small fw-semibold mb-1">Select Country</label>
+
+                                        <select class="form-select form-select-sm mb-2" id="country_select">
+                                            <option value="">Select country</option>
+                                        </select>
+
+                                        <label class="form-label small fw-semibold mb-1">State Name</label>
+
+                                        <div class="input-group input-group-sm mb-2">
+                                            <input type="text" class="form-control" id="state_name"
+                                                placeholder="Enter state name">
+
+                                            <button type="button" class="btn btn-primary" id="addState">
+                                                <i class="fa fa-plus"></i> Add
+                                            </button>
+                                        </div>
+
+                                        <div class="d-flex gap-2 mb-3">
+                                            <select id="state_status" class="form-select form-select-sm">
+                                                <option value="Active" selected>Active</option>
+                                                <option value="Inactive">Inactive</option>
+                                            </select>
+
+                                            <button type="button" class="btn btn-secondary btn-sm" id="cancelState"
+                                                title="Cancel editing">
+                                                <i class="fa fa-times"></i>
+                                            </button>
+                                        </div>
+
+                                        <div class="table-responsive">
+                                            <table class="table table-sm table-bordered table-hover align-middle mb-0">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th width="35">#</th>
+                                                        <th>State</th>
+                                                        <th width="75">Status</th>
+                                                        <th width="85" class="text-center">Action</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="state_list_tbody"></tbody>
+                                            </table>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <!-- AREA SECTION -->
+                            <div class="col-md-4">
+                                <div class="card h-100 border">
+                                    <div class="card-header bg-light py-2">
+                                        <span class="fw-semibold">
+                                            <i class="fa fa-location-dot me-2 text-primary"></i> Areas
+                                        </span>
+                                    </div>
+
+                                    <div class="card-body p-2">
+
+                                        <input type="hidden" id="area_id">
+
+                                        <label class="form-label small fw-semibold mb-1">Select State</label>
+
+                                        <select class="form-select form-select-sm mb-2" id="state_select">
+                                            <option value="">Select state</option>
+                                        </select>
+
+                                        <label class="form-label small fw-semibold mb-1">Area Name</label>
+
+                                        <div class="input-group input-group-sm mb-2">
+                                            <input type="text" class="form-control" id="area_name"
+                                                placeholder="Enter area name">
+
+                                            <button type="button" class="btn btn-primary" id="addArea">
+                                                <i class="fa fa-plus"></i> Add Area
+                                            </button>
+                                        </div>
+
+                                        <div class="d-flex gap-2 mb-3">
+                                            <select id="area_status" class="form-select form-select-sm">
+                                                <option value="Active" selected>Active</option>
+                                                <option value="Inactive">Inactive</option>
+                                            </select>
+
+                                            <button type="button" class="btn btn-secondary btn-sm" id="cancelArea"
+                                                title="Cancel editing">
+                                                <i class="fa fa-times"></i>
+                                            </button>
+                                        </div>
+
+                                        <div class="table-responsive">
+                                            <table class="table table-sm table-bordered table-hover align-middle mb-0">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th width="35">#</th>
+                                                        <th>Area</th>
+                                                        <th>State</th>
+                                                        <th width="75">Status</th>
+                                                        <th width="85" class="text-center">Action</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="area_list_tbody"></tbody>
+                                            </table>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+
+                        </div>
+
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="modal-footer py-2">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">
+                            Close
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+
+
+    <div id='footer' class="mt-auto"></div>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- jQuery UI -->
+    <script src="https://code.jquery.com/ui/1.13.1/jquery-ui.min.js"></script>
+
+    <!-- jQuery UI CSS -->
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.1/themes/base/jquery-ui.css">
+
+    <!-- bootstrap include -->
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"
+        integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js"
+        integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V"
+        crossorigin="anonymous"></script>
+
+    <!-- font awesome -->
+    <script src="https://kit.fontawesome.com/86b62f3d3e.js" crossorigin="anonymous"></script>
+
+    <!-- Sweet alert -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+
+    <!-- external js -->
+    <script src="js/parcel.js" type="module"></script>
+    <script src="js/menu.js" type="module"></script>
+    <!-- <script src="js/get_all_id.js" type="module"></script> -->
+
+</body>
+
+</html>

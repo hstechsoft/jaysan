@@ -1,6 +1,8 @@
 <?php
  include 'db_head.php';
 
+ error_reporting(E_ALL);
+ ini_set('display_errors', 1);
 
  $cus_name =test_input($_GET['cus_name']);
  $cus_phone =test_input($_GET['cus_phone']);
@@ -17,6 +19,7 @@
 
  $cus_aphone =test_input($_GET['cus_aphone']);
  $cus_state =test_input($_GET['cus_state']);
+ $cus_state_id =test_input($_GET['cus_state_id']);
  
  $cus_exp =test_input($_GET['cus_exp']);
  $cus_tmodel =test_input($_GET['cus_tmodel']);
@@ -37,8 +40,9 @@ return $data;
 
 
 
-$sql = "UPDATE customer SET cus_gst = $cus_gst, cus_name = $cus_name, cus_phone = $cus_phone , cus_address =$cus_address ,cus_location = $cus_location ,cus_aphone = $cus_aphone,cus_state = $cus_state,cus_exp = $cus_exp,cus_tmodel = $cus_tmodel,cus_imp = $cus_imp,cus_oproduct = $cus_oproduct,cus_place = $cus_place WHERE cus_id= $cus_id";
+$sql = "UPDATE customer SET cus_gst = $cus_gst, cus_name = $cus_name, cus_phone = $cus_phone , cus_address =$cus_address ,cus_location = $cus_location ,cus_aphone = $cus_aphone,cus_state = $cus_state, cus_state_id = $cus_state_id,cus_exp = $cus_exp,cus_tmodel = $cus_tmodel,cus_imp = $cus_imp,cus_oproduct = $cus_oproduct,cus_place = $cus_place WHERE cus_id= $cus_id";
   if ( $conn->query($sql) === TRUE) {
+    echo "ok";
   } 
    else {
     echo "Error: " . $sql . "<br>" . $conn->error;

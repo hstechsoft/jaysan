@@ -60,6 +60,7 @@ $(document).ready(function () {
 
   $('#cus_name').on('input', function () {
 
+    cus_id = ''; // Reset the customer ID whenever the input changes
     //check the value not empty
     if ($('#cus_name').val() != "") {
       $('#cus_name').autocomplete({
@@ -462,7 +463,7 @@ function get_dcf() {
     },
     success: function (response) {
 
-console.log(response);
+      console.log(response);
 
 
       $('#dcf_list').empty();
@@ -479,19 +480,68 @@ console.log(response);
           obj.forEach(function (obj) {
 
 
-            var sale_order = JSON.parse(obj.sale_order);
+            var sale_order = obj.sale_order
+              ? (typeof obj.sale_order === 'string' ? JSON.parse(obj.sale_order) : obj.sale_order)
+              : [];
+
+            var quotation = obj.quotation
+              ? (typeof obj.quotation === 'string' ? JSON.parse(obj.quotation) : obj.quotation)
+              : [];
+
+            console.log("Sales Orders:", sale_order);
+            console.log("Quotations:", quotation);
+
+            var li = "";
+
+            // Sales Order details
+            if (sale_order.length > 0) {
+
+              sale_order.forEach(function (so) {
+
+                li += `
+                    <li class="list-group-item small">
+                        <strong>Order No:</strong> ${so.order_no}
+                        |
+                        <strong>Sales Person:</strong> ${so.emp}
+                        <div class="mt-1">
+                            <strong>Product:</strong> ${so.product}
+                        </div>
+                    </li>
+                `;
+
+              });
+
+            }
+
+            // Quotation details
+            if (quotation.length > 0) {
+
+              quotation.forEach(function (q) {
+
+                li += `
+                      <li class="list-group-item small">
+                          <span class="badge text-bg-info">Quotation</span>
+                          <strong>Quotation No:</strong> ${q.quotation_no}
+                          <span class="text-secondary">(ID: ${q.quotation_id})</span>
+                      </li>
+                  `;
+
+              });
+
+            }
+
+            // Final HTML
+            var detailsHtml = `
+                            <ul class="list-group">
+                                ${li || '<li class="list-group-item small text-center">No Details Available</li>'}
+                            </ul>
+                        `;
 
 
-            console.log(sale_order);
-            var li = ""
-            sale_order.forEach(function (so) {
-              li = li + "<li class='list-group-item small'>Order No : " + so.order_no + " | Sales Person : " + so.emp + "</li>" + so.product;
-
-            });
             count = count + 1;
-            $('#dcf_list').append("<tr class = 'small'><td>" + count + "</td><td>" + obj.dcf_id + "</td><td>" + obj.dated + "</td><td>" + obj.emp_name + "</td><td style = 'min-width: 350px;'><ul class='list-group'>" + li + "</ul></td><td>" + obj.consignee + "</td><td>" + obj.sts + "</td><td> <button class='btn btn-sm btn-primary' value='" + obj.dcf_id + "'>View</button></td></tr>");
+            $('#dcf_list').append("<tr class = 'small'><td>" + count + "</td><td>" + obj.dcf_id + "</td><td>" + obj.dated + "</td><td>" + obj.emp_name + "</td><td style = 'min-width: 350px;'>" + detailsHtml + "</td><td>" + obj.consignee + "</td><td>" + obj.sts + "</td><td> <button class='btn btn-sm btn-primary' value='" + obj.dcf_id + "'>View</button></td></tr>");
 
-            $("#dcf_list_mobile_view").append("<li class='list-group-item d-md-none'> <div class='d-block justify-content-between align-items-center'> <div> <strong>DCF ID:</strong> " + obj.dcf_id + "<br><strong>Date:</strong> " + obj.dated + "<br><strong>Employee:</strong> " + obj.emp_name + "<br><strong>Consignee:</strong> " + obj.consignee + "<br><strong>Status:</strong> " + obj.sts + "<br><strong>Orders:</strong><ul class='list-group small'>" + li + "</ul></div> <button class='btn btn-sm btn-primary mt-2 p-1 float-end' value='" + obj.dcf_id + "' style='font-size:10px'>View</button> </div> </li>");
+            $("#dcf_list_mobile_view").append("<li class='list-group-item d-md-none'> <div class='d-block justify-content-between align-items-center'> <div> <strong>DCF ID:</strong> " + obj.dcf_id + "<br><strong>Date:</strong> " + obj.dated + "<br><strong>Employee:</strong> " + obj.emp_name + "<br><strong>Consignee:</strong> " + obj.consignee + "<br><strong>Status:</strong> " + obj.sts + "<br><strong>Orders:</strong>" + detailsHtml + "</div> <button class='btn btn-sm btn-primary mt-2 p-1 float-end' value='" + obj.dcf_id + "' style='font-size:10px'>View</button> </div> </li>");
 
           });
 

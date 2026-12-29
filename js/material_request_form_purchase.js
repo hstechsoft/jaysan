@@ -902,7 +902,7 @@ function insert_creditors() {
 
   $.ajax({
     url: "php/insert_creditors.php",
-    type: "get", //send it through get method
+    type: "post", //send it through get method
     data: {
       creditors_email: $('#creditor_email').val(),
       creditor_name: $('#creditor_name').val(),

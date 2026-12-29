@@ -1,15 +1,86 @@
 <?php
  include 'db_head.php';
 
- $proces_id = isset($_POST['process_id']) ? test_input($_POST['process_id']) : '2796';
+//  $proces_id = isset($_POST['process_id']) ? test_input($_POST['process_id']) : '2796';
  $created_by = isset($_POST['created_by']) ? test_input($_POST['created_by']) : '141';
  $due_date = isset($_POST['due_date']) ? test_input($_POST['due_date']) : date('Y-m-d');
 //  
- $plan_name = isset($_POST['plan_name']) ? test_input($_POST['plan_name']) : 'Plan for Process ID: '.$proces_id;
+ $plan_name = isset($_POST['plan_name']) ? test_input($_POST['plan_name']) : 'Production Plan ' . date('Y-m-d H:i:s');
  $production_qty = isset($_POST['production_qty']) ? test_input($_POST['production_qty']) : '100';
- $assign_id_json = isset($_POST['assign_id']) ? ($_POST['assign_id']) : '[]';
- $assign_id_array = json_decode($assign_id_json, true);
- $result_json = array();
+//  $assign_id_json = isset($_POST['assign_id']) ? ($_POST['assign_id']) : '[]';
+//  $assign_id_array = json_decode($assign_id_json, true);
+//  $result_json = array();
+
+
+$assign_id_json = isset($_POST['assign_id']) ? $_POST['assign_id'] : '[]';
+
+$assign_id_array = json_decode($assign_id_json, true);
+
+if (!is_array($assign_id_array) || empty($assign_id_array)) {
+    echo json_encode([
+        'success' => false,
+        'error' => 'No assigned products selected.'
+    ]);
+    exit;
+}
+
+// Fetch process IDs based on assign_id -> opid -> msid -> bom_id -> part_id
+$process_ids = [];
+
+foreach ($assign_id_array as $assign_id) {
+
+    $assign_id = (int)$assign_id;
+
+    $sql_get_process = "
+        SELECT DISTINCT pwt.process_id
+        FROM assign_product ap
+
+        INNER JOIN sales_order_subtype sos
+            ON sos.opid = ap.opid
+
+        INNER JOIN jaysan_model_subtype jms
+            ON jms.msid = sos.msid
+
+        INNER JOIN bom_output bo
+            ON bo.bom_id = jms.bom_id
+
+        INNER JOIN process_wel_tbl pwt
+            ON pwt.output_part = bo.part_id
+
+        WHERE ap.ass_id = $assign_id
+          AND jms.bom_id IS NOT NULL
+          AND bo.part_id IS NOT NULL
+          AND pwt.process_id IS NOT NULL
+    ";
+
+    $result_process = $conn->query($sql_get_process);
+
+    if (!$result_process) {
+        throw new Exception(
+            "Error fetching process IDs: " . $conn->error
+        );
+    }
+
+    while ($row = $result_process->fetch_assoc()) {
+
+        $process_id = (int)$row['process_id'];
+
+        if ($process_id > 0) {
+            $process_ids[$process_id] = true;
+        }
+    }
+}
+
+// Convert to normal array
+$process_ids = array_keys($process_ids);
+
+if (empty($process_ids)) {
+    echo json_encode([
+        'success' => false,
+        'error' => 'No matching production processes found for the selected BOMs.'
+    ]);
+    exit;
+}
 
 
 
@@ -62,14 +133,31 @@ foreach ($assign_id_array as $assign_id) {
 }
 
 
-$tree = buildTree($conn, $proces_id, $required_qty);
+
+$trees = [];
+
+foreach ($process_ids as $process_id) {
+
+    $tree = buildTree(
+        $conn,
+        $process_id,
+        $required_qty
+    );
+
+    $trees[] = $tree;
+}
+
 
 
 $partIds = [];
-$processIds = [];
-collectPartIds($tree, $partIds);
+$collectedProcessIds = [];
 
-collectProcessIds($tree, $processIds);
+foreach ($trees as $tree) {
+
+    collectPartIds($tree, $partIds);
+
+    collectProcessIds($tree, $collectedProcessIds);
+}
 
 // Convert keys to normal array
 $partIds = array_keys($partIds);
@@ -90,13 +178,12 @@ foreach ($partIds as $key => $partId) {
 $part_ids_str = implode(',', $part_ids);
 
 
-
-$processIds = array_keys($processIds);
-
+$collectedProcessIds = array_keys($collectedProcessIds);
 
 
 
-foreach ($processIds as $key => $processId) {
+
+foreach ($collectedProcessIds as $key => $processId) {
     
    if (!is_null($processId) && $processId !== '' && $processId !== '0' && $processId !== 'NULL' && $processId > 0) {
         $process_ids[] = $processId;
@@ -117,7 +204,19 @@ $demandReserve = [];
 $demands = [];
 $summary = [];
 
-planTree($tree, $partStock, $processStock, $demandReserve, $demands, $summary);
+foreach ($trees as &$tree) {
+
+    planTree(
+        $tree,
+        $partStock,
+        $processStock,
+        $demandReserve,
+        $demands,
+        $summary
+    );
+}
+
+unset($tree);
 
 // get array as for each
 
